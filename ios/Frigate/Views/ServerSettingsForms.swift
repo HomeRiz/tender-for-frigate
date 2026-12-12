@@ -33,6 +33,8 @@ struct ConfigField: Identifiable {
         case labels(options: [String], display: (String) -> String)
         /// An email address, on one line.
         case email(placeholder: String)
+        /// Free text over several lines (a GenAI prompt); left empty, Frigate uses its own.
+        case prompt(placeholder: String)
     }
     let path: String
     let title: String
@@ -72,13 +74,15 @@ enum ConfigTopics {
 /// A section of the config as a form, for all cameras or one.
 struct ConfigFormView: View {
     let serverID: UUID
-    /// The config section, e.g. "snapshots".
+    /// The config section, e.g. "snapshots"; empty for paths from the root ("objects.genai.enabled").
     let section: String
     let camera: String?
     let title: String
     var intro: String? = nil
     /// Shown below the fields, for what is not a field of this section (a camera's place in the order).
     var extra: AnyView? = nil
+    /// Shown above the fields (GenAI's providers above its descriptions).
+    var header: AnyView? = nil
     /// Built once the config is loaded (options such as labels and zones come from it).
     let groups: ([String: Any]) -> [ConfigGroup]
 
@@ -109,6 +113,7 @@ struct ConfigFormView: View {
                               systemImage: "info.circle")
                             .font(.system(size: 12)).foregroundStyle(Theme.textSecondary)
                     }
+                    if let header { header }
                     if config == nil {
                         ProgressView().frame(maxWidth: .infinity, minHeight: 120)
                     } else {
@@ -225,12 +230,26 @@ struct ConfigFormView: View {
                     .disabled(!isAdmin)
             }
             .padding(.horizontal, 14).padding(.vertical, 12)
+        case .prompt(let placeholder):
+            VStack(alignment: .leading, spacing: 6) {
+                Text(field.title).font(.system(size: 15)).foregroundStyle(isChanged ? Theme.accent : Theme.text)
+                TextField(placeholder, text: Binding(get: { if case .text(let t) = values[field.path] { return t }; return "" },
+                                                     set: { values[field.path] = .text($0) }),
+                          axis: .vertical)
+                    .lineLimit(3...12)
+                    .font(.system(size: 14))
+                    .foregroundStyle(Theme.text)
+                    .disabled(!isAdmin)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 14).padding(.vertical, 10)
         }
     }
 
     // MARK: Loading and saving
 
     private var sectionNode: [String: Any]? {
+        if section.isEmpty { return config }
         if let camera {
             return ((config?["cameras"] as? [String: Any])?[camera] as? [String: Any])?[section] as? [String: Any]
         }
@@ -256,8 +275,8 @@ struct ConfigFormView: View {
         switch field.kind {
         case .toggle: return .bool((raw as? Bool) ?? field.defaultBool ?? false)
         case .number: return .number((raw as? NSNumber)?.doubleValue ?? field.defaultNumber ?? 0)
-        case .labels: return .list(((raw as? [String]) ?? []).sorted())
-        case .email: return .text((raw as? String) ?? "")
+        case .labels: return .list(((raw as? [String]) ?? (raw as? String).map { [$0] } ?? []).sorted())
+        case .email, .prompt: return .text((raw as? String) ?? "")
         }
     }
 
@@ -282,7 +301,7 @@ struct ConfigFormView: View {
         defer { saving = false }
         var node: [String: Any] = [:]
         for field in changed { if let v = values[field.path] { node.setNested(field.path, v.json) } }
-        let data: [String: Any] = camera.map { ["cameras": [$0: [section: node]]] } ?? [section: node]
+        let data: [String: Any] = section.isEmpty ? node : camera.map { ["cameras": [$0: [section: node]]] } ?? [section: node]
         do {
             try await client.setConfig(data, requiresRestart: needsRestart,
                                        updateTopic: needsRestart ? nil : ConfigTopics.topic(section: section, camera: camera))

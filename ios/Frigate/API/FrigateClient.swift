@@ -740,6 +740,23 @@ final class FrigateClient: @unchecked Sendable {
         return ((d["context_size"] as? NSNumber)?.intValue ?? 0) >= 32000
     }
 
+    /// The models each GenAI provider serves, by the provider's name in the config (Frigate 0.18).
+    func genaiModels() async -> [String: [String]] {
+        guard let data = try? await data("api/genai/models"),
+              let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return [:] }
+        return obj.compactMapValues { ($0 as? [String: Any])?["models"] as? [String] }
+    }
+
+    /// Asks a GenAI provider which models it serves, with settings that need not be saved yet, as
+    /// Frigate's web interface does (POST /api/genai/probe, admins). With the provider's `name`,
+    /// Frigate fills in its saved API key for `GenAI.savedKey`. Throws with Frigate's message.
+    func probeGenAI(_ body: [String: Any]) async throws -> [String] {
+        let data = try await post("api/genai/probe", json: body)
+        let obj = try JSONSerialization.jsonObject(with: data) as? [String: Any]
+        if obj?["success"] as? Bool == true, let models = obj?["models"] as? [String] { return models }
+        throw FrigateError.http(400, obj?["message"] as? String)
+    }
+
     // MARK: Notices (Frigate 0.19; admins)
 
     /// Active notices, errors first; with `hidden`, also the acknowledged and muted ones.

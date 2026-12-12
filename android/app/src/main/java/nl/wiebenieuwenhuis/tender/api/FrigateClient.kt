@@ -319,6 +319,22 @@ class FrigateClient(val baseUrl: HttpUrl, private val base: OkHttpClient? = null
         ProfileInfo(profile["role"].str(), profile["allowed_cameras"].strings()?.toSet())
     }.getOrNull()
 
+    /** The models each GenAI provider serves, by the provider's name in the config (Frigate 0.18). */
+    suspend fun genaiModels(): Map<String, List<String>> = runCatching {
+        json("api/genai/models").obj()?.mapNotNull { (name, info) -> info["models"].strings()?.let { name to it } }?.toMap()
+    }.getOrNull() ?: emptyMap()
+
+    /**
+     * Asks a GenAI provider which models it serves, with settings that need not be saved yet, as
+     * Frigate's web interface does (POST /api/genai/probe, admins). With the provider's name, Frigate
+     * fills in its saved API key for the redacted value. Throws with Frigate's message.
+     */
+    suspend fun probeGenAI(body: Map<String, Any?>): List<String> {
+        val reply = FrigateJson.parseToJsonElement(post("api/genai/probe", body).decodeToString())
+        if (reply["success"].bool() == true) reply["models"].strings()?.let { return it }
+        throw FrigateException.Http(400, reply["message"].str())
+    }
+
     /** Changes Frigate's config as its own settings pages do (PUT /api/config/set). Admin only. */
     suspend fun setConfig(data: Map<String, Any?>, requiresRestart: Boolean, updateTopic: String?) {
         val body = mutableMapOf<String, Any?>("requires_restart" to if (requiresRestart) 1 else 0, "config_data" to data)

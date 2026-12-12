@@ -117,6 +117,8 @@ sealed class FieldKind {
     data class Labels(val options: List<String>, val display: (String) -> String) : FieldKind()
     /** An email address, on one line. */
     data class Email(val placeholder: String) : FieldKind()
+    /** Free text over several lines (a GenAI prompt); left empty, Frigate uses its own. */
+    data class Prompt(val placeholder: String) : FieldKind()
 }
 
 /** A setting in a form, at a dotted path under the section ("retain.default"). */
@@ -290,6 +292,8 @@ object ServerSections {
                 ConfigField("cooldown", L(R.string.settings_cooldown), FieldKind.Number("s", 10.0, 0.0, 3600.0)),
             ) + email))
         }
+        // Paths from the root of the config: GenAI's object descriptions and review summaries.
+        GenAI.SECTION -> FormSpec(L(R.string.genai_title), L(R.string.genai_intro)) { config -> GenAI.formGroups(config) }
         // Enrichments: one switch each; semantic search and face recognition load a model at start.
         "semantic_search", "face_recognition", "lpr" -> {
             val title = enrichmentTitle(section)
@@ -311,8 +315,8 @@ object ServerSections {
 private fun valueOf(raw: JsonElement?, field: ConfigField): ConfigValue = when (field.kind) {
     FieldKind.Toggle -> ConfigValue.B(raw.bool() ?: field.defaultBool ?: false)
     is FieldKind.Number -> ConfigValue.N(raw.dbl() ?: field.defaultNumber ?: 0.0)
-    is FieldKind.Labels -> ConfigValue.Labels((raw.strings() ?: emptyList()).sorted())
-    is FieldKind.Email -> ConfigValue.Text(raw.str() ?: "")
+    is FieldKind.Labels -> ConfigValue.Labels((raw.strings() ?: raw.str()?.let { listOf(it) } ?: emptyList()).sorted())
+    is FieldKind.Email, is FieldKind.Prompt -> ConfigValue.Text(raw.str() ?: "")
 }
 
 /** A section of the config as a form, for all cameras or one. */
@@ -331,8 +335,12 @@ fun ConfigFormScreen(route: ConfigSectionRoute) {
     val scope = rememberCoroutineScope()
     val isAdmin = conn?.isAdmin ?: true
 
-    fun sectionNode(c: JsonObject?): JsonElement? =
-        if (camera != null) c["cameras"][camera][route.section] else c[route.section]
+    val fromRoot = route.section == GenAI.SECTION
+    fun sectionNode(c: JsonObject?): JsonElement? = when {
+        fromRoot -> c
+        camera != null -> c["cameras"][camera][route.section]
+        else -> c[route.section]
+    }
 
     suspend fun load() {
         val client = conn?.client ?: return
@@ -356,7 +364,7 @@ fun ConfigFormScreen(route: ConfigSectionRoute) {
 
     // For a global form: cameras whose value differs from the saved global one, so a global change
     // does not reach them. (Frigate's /api/config is resolved: every camera carries every section.)
-    val overriding: List<String> = if (camera != null) emptyList() else config["cameras"].obj()?.mapNotNull { (name, raw) ->
+    val overriding: List<String> = if (camera != null || fromRoot) emptyList() else config["cameras"].obj()?.mapNotNull { (name, raw) ->
         val node = raw[route.section] ?: return@mapNotNull null
         val differs = fields.any { f ->
             val v = node.at(f.path)
@@ -370,8 +378,11 @@ fun ConfigFormScreen(route: ConfigSectionRoute) {
         saving = true; savingRestart = restart
         val node = mutableMapOf<String, Any?>()
         for (f in changed) values[f.path]?.let { node.setNested(f.path, it.json) }
-        val data: Map<String, Any?> = if (camera != null) mapOf("cameras" to mapOf(camera to mapOf(route.section to node)))
-            else mapOf(route.section to node)
+        val data: Map<String, Any?> = when {
+            fromRoot -> node
+            camera != null -> mapOf("cameras" to mapOf(camera to mapOf(route.section to node)))
+            else -> mapOf(route.section to node)
+        }
         val restartNeeded = needsRestart
         scope.launch {
             try {
@@ -415,6 +426,7 @@ fun ConfigFormScreen(route: ConfigSectionRoute) {
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
+            if (fromRoot) GenAIProvidersCard(route.serverId)
             if (config == null) {
                 LoadingBox()
             } else {
@@ -475,6 +487,14 @@ private fun FieldRow(field: ConfigField, value: ConfigValue?, changed: Boolean, 
             label = { Text(field.title, color = if (changed) MaterialTheme.colorScheme.primary else androidx.compose.ui.graphics.Color.Unspecified) },
             placeholder = { Text(kind.placeholder) },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, capitalization = KeyboardCapitalization.None, autoCorrectEnabled = false),
+        )
+        is FieldKind.Prompt -> OutlinedTextField(
+            (value as? ConfigValue.Text)?.value ?: "", { set(ConfigValue.Text(it)) },
+            Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp),
+            enabled = enabled, minLines = 3, maxLines = 12,
+            label = { Text(field.title, color = if (changed) MaterialTheme.colorScheme.primary else androidx.compose.ui.graphics.Color.Unspecified) },
+            placeholder = { Text(kind.placeholder) },
+            textStyle = MaterialTheme.typography.bodyMedium,
         )
     }
 }

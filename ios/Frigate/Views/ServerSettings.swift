@@ -28,6 +28,11 @@ struct ServerSettingsView: View {
         let names = on.filter { ((config?[$0.0] as? [String: Any])?["enabled"] as? Bool) == true }.map(\.1)
         return names.isEmpty ? L("Off") : names.joined(separator: ", ")
     }
+    /// The GenAI providers by name, or Off without any.
+    private var genaiSummary: String {
+        let names = GenAI.providers(in: config ?? [:]).map(\.name)
+        return names.isEmpty ? L("Off") : names.joined(separator: ", ")
+    }
     /// Login is on (auth.enabled; on unless the config turns it off).
     private var authEnabled: Bool { ((config?["auth"] as? [String: Any])?["enabled"] as? Bool) ?? true }
     /// Without authentication Frigate treats everyone as admin.
@@ -74,10 +79,20 @@ struct ServerSettingsView: View {
                     }
                     .card(radius: 12)
                     SectionLabel(text: L("Enrichments")).padding(.top, 10)
-                    NavigationLink { EnrichmentsView(serverID: serverID) } label: {
-                        SettingsRow(icon: "sparkles", tint: Theme.accent, title: L("Enrichments"), value: enrichmentSummary)
+                    VStack(spacing: 0) {
+                        NavigationLink { EnrichmentsView(serverID: serverID) } label: {
+                            SettingsRow(icon: "sparkles", tint: Theme.accent, title: L("Enrichments"), value: enrichmentSummary)
+                        }
+                        .buttonStyle(.plain)
+                        // Named providers came with Frigate 0.18.
+                        if conn.version.map({ $0.compare("0.18", options: .numeric) != .orderedAscending }) == true {
+                            Divider().overlay(Theme.cardBorder)
+                            NavigationLink { GenAISettingsView(serverID: serverID) } label: {
+                                SettingsRow(icon: "text.bubble", tint: Theme.accent, title: L("Generative AI"), value: genaiSummary)
+                            }
+                            .buttonStyle(.plain)
+                        }
                     }
-                    .buttonStyle(.plain)
                     .card(radius: 12)
                     SectionLabel(text: L("System")).padding(.top, 10)
                     VStack(spacing: 0) {

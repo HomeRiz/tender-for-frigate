@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AccountCircle
+import androidx.compose.material.icons.outlined.ChatBubbleOutline
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Dns
@@ -100,6 +101,7 @@ fun NavGraphBuilder.settingsDestinations() {
     composable<CameraSettingsRoute> { CameraSettingsScreen(it.toRoute()) }
     composable<ConfigSectionRoute> { ConfigFormScreen(it.toRoute()) }
     composable<EnrichmentsRoute> { EnrichmentsScreen(it.toRoute()) }
+    composable<GenAIProviderRoute> { GenAIProviderScreen(it.toRoute()) }
     composable<ProfilesRoute> { ProfilesScreen(it.toRoute()) }
     composable<ProfileEditRoute> { ProfileEditScreen(it.toRoute()) }
     composable<UsersRoute> { UsersScreen(it.toRoute()) }
@@ -188,6 +190,15 @@ fun ServerSettingsScreen(route: ServerSettingsRoute) {
             SectionCard {
                 SettingsRow(EnrichmentsIcon, stringResource(R.string.settings_enrichments), enrichmentSummary(config)) {
                     nav.navigate(EnrichmentsRoute(serverId))
+                }
+                // Named providers came with Frigate 0.18.
+                if (Format.versionAtLeast(conn.version, 0, 18)) {
+                    RowDivider()
+                    val providers = GenAI.providers(config).map { it.first }
+                    SettingsRow(Icons.Outlined.ChatBubbleOutline, stringResource(R.string.genai_title),
+                        if (providers.isEmpty()) stringResource(R.string.settings_off) else providers.joinToString(", ")) {
+                        nav.navigate(ConfigSectionRoute(serverId, GenAI.SECTION))
+                    }
                 }
             }
 
