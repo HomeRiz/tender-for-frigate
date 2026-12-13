@@ -110,7 +110,8 @@ struct PlaybackView: View {
     @State private var heldTime: Double?
     /// The playhead is on a moment without recordings: the video shows a placeholder.
     @State private var gapTime: Double?
-    @State private var timelineScale: Double = 2
+    /// Seconds per point on the timeline; kept between visits, like the zoom in Frigate's web UI.
+    @AppStorage("playbackTimelineScale") private var timelineScale: Double = 2
     @State private var camera: String
     @State private var day: Date
     @State private var tab: Tab = .events
@@ -1270,8 +1271,9 @@ struct PlaybackTimeline: View {
     var compact = false
 
     /// Seconds per row: the zoom, set by the buttons, by pinching (trackpad on the Mac) or by
-    /// scrolling sideways or with ⌘ or ⌃ held (a mouse wheel), as Frigate's ⌃-scroll.
-    @State private var secondsPerRow: Double = 60
+    /// scrolling sideways or with ⌘ or ⌃ held (a mouse wheel), as Frigate's ⌃-scroll. Kept
+    /// between visits.
+    @AppStorage("playbackTimelineRowSeconds") private var secondsPerRow: Double = 60
     @State private var pinchBase: Double?
     @State private var dragStartTime: Double?
     @State private var fling = TimelineFling()

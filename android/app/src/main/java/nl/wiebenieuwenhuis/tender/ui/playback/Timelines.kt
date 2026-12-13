@@ -32,6 +32,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableDoubleStateOf
@@ -72,6 +73,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import nl.wiebenieuwenhuis.tender.app.Prefs
 import nl.wiebenieuwenhuis.tender.R
 import nl.wiebenieuwenhuis.tender.api.Format
 import nl.wiebenieuwenhuis.tender.api.MotionActivity
@@ -563,8 +565,9 @@ fun PlaybackTimeline(
     val density = LocalDensity.current.density
     val scope = rememberCoroutineScope()
     val fling = remember { TimelineFling(scope) }
-    /** Seconds per row: the zoom, set by the buttons or by pinching. */
-    var secondsPerRow by remember { mutableDoubleStateOf(60.0) }
+    /** Seconds per row: the zoom, set by the buttons or by pinching; kept between visits. */
+    var secondsPerRow by remember { mutableDoubleStateOf(Prefs.double("playbackTimelineRowSeconds") ?: 60.0) }
+    LaunchedEffect(secondsPerRow) { Prefs.setDouble("playbackTimelineRowSeconds", secondsPerRow) }
     var dragBase by remember { mutableStateOf<Double?>(null) }
     var pinchBase by remember { mutableStateOf<Double?>(null) }
     var height by remember { mutableStateOf(0f) }
