@@ -274,8 +274,9 @@ private fun connectionHost(server: ServerConfig): String =
 
 /** "Search, Faces" for the enrichments that are on. */
 private fun enrichmentSummary(config: JsonObject?): String {
-    val names = listOf("semantic_search" to R.string.settings_search, "face_recognition" to R.string.settings_faces, "lpr" to R.string.settings_plates)
-        .filter { config[it.first]["enabled"].bool() == true }.map { L(it.second) }
+    val names = listOf("semantic_search" to R.string.settings_search, "face_recognition" to R.string.settings_faces, "lpr" to R.string.settings_plates,
+        "audio_transcription" to R.string.enrich_transcription, "classification.bird" to R.string.enrich_birds)
+        .filter { config.at(it.first + ".enabled").bool() == true }.map { L(it.second) }
     return if (names.isEmpty()) L(R.string.settings_off) else names.joinToString(", ")
 }
 

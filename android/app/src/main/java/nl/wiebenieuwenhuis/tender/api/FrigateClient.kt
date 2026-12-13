@@ -147,6 +147,9 @@ class FrigateClient(val baseUrl: HttpUrl, private val base: OkHttpClient? = null
         return if (basicAsked && !basicSent) FrigateException.ProxyBasic() else FrigateException.Unauthorized()
     }
 
+    /** Frigate's "Reindex now": the embeddings of every tracked object again, in the background. */
+    suspend fun reindex() = successOrThrow(send("PUT", "api/reindex", null))
+
     private fun successOrThrow(bytes: ByteArray) {
         val obj = runCatching { FrigateJson.parseToJsonElement(bytes.decodeToString()) }.getOrNull()
         if (obj["success"].bool() == false) throw FrigateException.Http(400, obj["message"].str())

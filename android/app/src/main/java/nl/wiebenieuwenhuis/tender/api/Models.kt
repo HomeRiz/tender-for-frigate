@@ -178,6 +178,8 @@ class FrigateConfig(val raw: JsonObject) {
     val timeFormat: String? = raw["ui"]["time_format"].str()
     val semanticSearch: Boolean = raw["semantic_search"]["enabled"].bool() == true
     val faceRecognition: Boolean = raw["face_recognition"]["enabled"].bool() == true
+    /** Audio transcription is on for the server (Frigate 0.17+). */
+    val audioTranscription: Boolean = raw["audio_transcription"]["enabled"].bool() == true
     /** Seconds Birdseye keeps a camera after its activity ends; "Now active" keeps cameras as long. */
     val inactivityThreshold: Double = raw["birdseye"]["inactivity_threshold"].dbl() ?: 30.0
     val faceRecognitionThreshold: Double = raw["face_recognition"]["recognition_threshold"].dbl() ?: 0.9

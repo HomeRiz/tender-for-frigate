@@ -35,6 +35,10 @@ struct ConfigField: Identifiable {
         case email(placeholder: String)
         /// Free text over several lines (a GenAI prompt); left empty, Frigate uses its own.
         case prompt(placeholder: String)
+        /// One of a few values, picked from a menu: (value in the config, what the menu shows).
+        case choice(options: [(value: String, title: String)])
+        /// Text on one line (a plate format, a language code); left empty, the key is removed.
+        case text(placeholder: String)
     }
     let path: String
     let title: String
@@ -45,6 +49,7 @@ struct ConfigField: Identifiable {
     /// What Frigate uses when the config does not set it.
     var defaultNumber: Double? = nil
     var defaultBool: Bool? = nil
+    var defaultText: String? = nil
     /// Shown only while the toggle at this path is on (an alert's labels while alerts are on).
     var shownWhen: String? = nil
     var id: String { path }
@@ -63,7 +68,8 @@ enum ConfigTopics {
     /// Sections whose global value is every camera's default: a global change goes to all cameras.
     static let cameraDefaults: Set<String> = ["detect", "objects", "motion", "record", "snapshots", "review", "audio", "notifications", "ffmpeg"]
     static let cameraSections: Set<String> = ["detect", "record", "snapshots", "motion", "objects", "review", "audio", "notifications",
-                                              "live", "birdseye", "face_recognition", "lpr", "semantic_search", "mqtt", "onvif", "zones", "ui"]
+                                              "live", "birdseye", "face_recognition", "lpr", "semantic_search", "audio_transcription",
+                                              "mqtt", "onvif", "zones", "ui"]
 
     static func topic(section: String, camera: String?) -> String? {
         if let camera { return cameraSections.contains(section) ? "config/cameras/\(camera)/\(section)" : nil }
@@ -243,6 +249,38 @@ struct ConfigFormView: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 14).padding(.vertical, 10)
+        case .choice(let options):
+            let current: String = { if case .text(let t) = values[field.path] { return t }; return "" }()
+            Menu {
+                ForEach(options, id: \.value) { option in
+                    MenuCheck(option.title, isOn: current == option.value) { values[field.path] = .text(option.value) }
+                }
+            } label: {
+                HStack {
+                    Text(field.title).font(.system(size: 15)).foregroundStyle(isChanged ? Theme.accent : Theme.text)
+                    Spacer(minLength: 8)
+                    // A value the menu does not offer (a provider since removed) shows as it is.
+                    Text(options.first { $0.value == current }?.title ?? current)
+                        .font(.system(size: 15)).foregroundStyle(Theme.textSecondary).lineLimit(1)
+                    Image(systemName: "chevron.up.chevron.down").font(.system(size: 12, weight: .semibold)).foregroundStyle(Theme.textTertiary)
+                }
+                .padding(.horizontal, 14).padding(.vertical, 12)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .disabled(!isAdmin)
+        case .text(let placeholder):
+            HStack {
+                Text(field.title).font(.system(size: 15)).foregroundStyle(isChanged ? Theme.accent : Theme.text)
+                Spacer(minLength: 8)
+                TextField(placeholder, text: Binding(get: { if case .text(let t) = values[field.path] { return t }; return "" },
+                                                     set: { values[field.path] = .text($0.trimmingCharacters(in: .whitespaces)) }))
+                    .multilineTextAlignment(.trailing)
+                    .textInputAutocapitalization(.never).autocorrectionDisabled()
+                    .font(.system(size: 15))
+                    .disabled(!isAdmin)
+            }
+            .padding(.horizontal, 14).padding(.vertical, 12)
         }
     }
 
@@ -277,6 +315,7 @@ struct ConfigFormView: View {
         case .number: return .number((raw as? NSNumber)?.doubleValue ?? field.defaultNumber ?? 0)
         case .labels: return .list(((raw as? [String]) ?? (raw as? String).map { [$0] } ?? []).sorted())
         case .email, .prompt: return .text((raw as? String) ?? "")
+        case .choice, .text: return .text((raw as? String) ?? field.defaultText ?? "")
         }
     }
 
@@ -594,47 +633,6 @@ enum ServerSections {
         }
     }
 
-    /// Semantic search, face and plate recognition: global switches, some needing a restart.
-    static func enrichments(serverID: UUID) -> some View {
-        EnrichmentsView(serverID: serverID)
-    }
-}
-
-/// Enrichments live in separate top-level sections; one screen with a form per section.
-struct EnrichmentsView: View {
-    let serverID: UUID
-    var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 8) {
-                ScreenTitle(text: L("Enrichments"), showsBack: true).padding(.top, 8)
-                Text("Extra recognition on top of object detection. Switching one on makes Frigate load a model, which takes memory and a restart.")
-                    .font(.system(size: 13)).foregroundStyle(Theme.textSecondary)
-                VStack(spacing: 0) {
-                    link(L("Semantic search"), "magnifyingglass", "semantic_search")
-                    Divider().overlay(Theme.cardBorder)
-                    link(L("Face recognition"), "face.smiling", "face_recognition")
-                    Divider().overlay(Theme.cardBorder)
-                    link(L("License plate recognition"), "123.rectangle", "lpr")
-                }
-                .card(radius: 12)
-            }
-            .padding(.horizontal, 16).readableWidth().padding(.bottom, 24)
-        }
-        .screenBackground()
-        .toolbar(.hidden, for: .navigationBar)
-    }
-
-    private func link(_ title: String, _ icon: String, _ section: String) -> some View {
-        NavigationLink {
-            ConfigFormView(serverID: serverID, section: section, camera: nil, title: title) { _ in
-                [ConfigGroup(fields: [ConfigField(path: "enabled", title: title, kind: .toggle,
-                                                  restart: section != "lpr")])]
-            }
-        } label: {
-            SettingsRow(icon: icon, tint: Theme.accent, title: title)
-        }
-        .buttonStyle(.plain)
-    }
 }
 
 /// Where a camera stands in the server's order ("4th of 6"), opening the screen to drag them; Frigate

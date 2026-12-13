@@ -33948,6 +33948,1418 @@
           }
         }
       }
+    },
+    "A face scoring below the unknown score stays unknown; from the recognition threshold it gets the person's name.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Gesicht unter der Unbekannt-Schwelle bleibt unbekannt; ab der Erkennungsschwelle bekommt es den Namen der Person."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Az ismeretlen küszöb alatti arc ismeretlen marad; a felismerési küszöbtől megkapja a személy nevét."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Een gezicht dat onder de drempel voor onbekend scoort, blijft onbekend; vanaf de herkenningsdrempel krijgt het de naam van de persoon."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Лицо с оценкой ниже порога неизвестного остаётся неизвестным; начиная с порога распознавания ему присваивается имя человека."
+          }
+        }
+      }
+    },
+    "A language code such as en or nl, or auto to let the model detect it.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Sprachcode wie en oder de, oder auto, damit das Modell die Sprache selbst erkennt."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nyelvkód, például en vagy hu, vagy auto, hogy a modell maga ismerje fel a nyelvet."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Een taalcode zoals en of nl, of auto om het model de taal zelf te laten herkennen."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Код языка, например en или ru, или auto, чтобы модель определила язык сама."
+          }
+        }
+      }
+    },
+    "A regular expression plates must match, e.g. ^[A-Z]{2}-[0-9]{3}-[A-Z]$. Empty: any plate.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein regulärer Ausdruck, dem Kennzeichen entsprechen müssen, z. B. ^[A-Z]{2}-[0-9]{3}-[A-Z]$. Leer: jedes Kennzeichen."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reguláris kifejezés, amelynek a rendszámoknak meg kell felelniük, pl. ^[A-Z]{2}-[0-9]{3}-[A-Z]$. Üresen: bármilyen rendszám."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Een reguliere expressie waaraan kentekens moeten voldoen, bijv. ^[A-Z]{2}-[0-9]{3}-[A-Z]$. Leeg: elk kenteken."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Регулярное выражение, которому должны соответствовать номера, например ^[A-Z]{2}-[0-9]{3}-[A-Z]$. Пусто: любой номер."
+          }
+        }
+      }
+    },
+    "Any": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beliebig"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bármilyen"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elk"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Любой"
+          }
+        }
+      }
+    },
+    "Audio transcription": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Audio-Transkription"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hangátírás"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Audiotranscriptie"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Транскрипция аудио"
+          }
+        }
+      }
+    },
+    "Bird classification": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vogelklassifizierung"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Madárosztályozás"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vogelclassificatie"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Классификация птиц"
+          }
+        }
+      }
+    },
+    "Birds": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vögel"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Madarak"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vogels"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Птицы"
+          }
+        }
+      }
+    },
+    "Blur confidence filter": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unschärfefilter"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elmosódásszűrő"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Filter voor onscherpte"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Фильтр размытия"
+          }
+        }
+      }
+    },
+    "Builds the search data of all tracked objects again. It runs in the background and can keep the processor busy for a long time.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Baut die Suchdaten aller verfolgten Objekte neu auf. Das läuft im Hintergrund und kann den Prozessor lange auslasten."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Újraépíti az összes követett objektum keresési adatait. A háttérben fut, és sokáig leterhelheti a processzort."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bouwt de zoekgegevens van alle gevolgde objecten opnieuw op. Dit draait op de achtergrond en kan de processor lang bezighouden."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Заново создаёт поисковые данные всех отслеживаемых объектов. Выполняется в фоне и может надолго загрузить процессор."
+          }
+        }
+      }
+    },
+    "Detection threshold": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Detektionsschwelle"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Észlelési küszöb"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Detectiedrempel"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Порог обнаружения"
+          }
+        }
+      }
+    },
+    "Detection threshold: how sure Frigate must be that it sees a plate. Recognition threshold: how sure it must be of the text before adding it to the object.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Detektionsschwelle: wie sicher Frigate sein muss, dass es ein Kennzeichen sieht. Erkennungsschwelle: wie sicher es sich beim Text sein muss, bevor er zum Objekt kommt."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Észlelési küszöb: mennyire kell biztosnak lennie a Frigate-nek abban, hogy rendszámot lát. Felismerési küszöb: mennyire kell biztosnak lennie a szövegben, mielőtt az objektumhoz adja."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Detectiedrempel: hoe zeker Frigate moet zijn dat het een kenteken ziet. Herkenningsdrempel: hoe zeker het van de tekst moet zijn voordat die bij het object komt."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Порог обнаружения: насколько Frigate должен быть уверен, что видит номер. Порог распознавания: насколько он должен быть уверен в тексте, прежде чем добавить его к объекту."
+          }
+        }
+      }
+    },
+    "Enhancement level": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verbesserungsstufe"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Javítási szint"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verbeteringsniveau"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Уровень улучшения"
+          }
+        }
+      }
+    },
+    "Find tracked objects in Explore by describing them or by a picture that looks alike.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Finde verfolgte Objekte in Erkunden, indem du sie beschreibst oder ein ähnliches Bild nimmst."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keress követett objektumokat a Felfedezésben leírás vagy egy hasonló kép alapján."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vind gevolgde objecten in Verkennen door ze te beschrijven of met een plaatje dat erop lijkt."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Находите отслеживаемые объекты в разделе «Поиск» по описанию или по похожему изображению."
+          }
+        }
+      }
+    },
+    "Frigate names the species of the birds it sees. Your own classification models are under Classification.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Frigate benennt die Art der Vögel, die es sieht. Deine eigenen Klassifizierungsmodelle findest du unter Klassifizierung."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A Frigate megnevezi a látott madarak faját. A saját osztályozási modelljeidet az Osztályozás alatt találod."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Frigate benoemt de soort van de vogels die het ziet. Je eigen classificatiemodellen staan onder Classificatie."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Frigate определяет вид птиц, которых видит. Ваши собственные модели классификации находятся в разделе «Классификация»."
+          }
+        }
+      }
+    },
+    "Frigate puts a name to the faces it knows from the face library.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Frigate gibt den Gesichtern, die es aus der Gesichtsbibliothek kennt, einen Namen."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A Frigate nevet ad azoknak az arcoknak, amelyeket az arckönyvtárból ismer."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Frigate zet een naam bij de gezichten die het kent uit de gezichtenbibliotheek."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Frigate подписывает именами лица, которые знает из библиотеки лиц."
+          }
+        }
+      }
+    },
+    "Frigate reads the plates of cars it tracks and names known plates.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Frigate liest die Kennzeichen verfolgter Autos und benennt bekannte Kennzeichen."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A Frigate leolvassa a követett autók rendszámát, és megnevezi az ismert rendszámokat."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Frigate leest de kentekens van auto's die het volgt en benoemt bekende kentekens."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Frigate считывает номера отслеживаемых автомобилей и называет известные номера."
+          }
+        }
+      }
+    },
+    "Frigate writes out the speech that audio detection hears; the text shows with the object in Explore.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Frigate schreibt die Sprache auf, die die Audioerkennung hört; der Text steht beim Objekt in Erkunden."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A Frigate leírja a hangészlelés által hallott beszédet; a szöveg az objektumnál látható a Felfedezésben."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Frigate schrijft de spraak uit die audiodetectie hoort; de tekst staat bij het object in Verkennen."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Frigate записывает речь, которую слышит детекция аудио; текст отображается у объекта в разделе «Поиск»."
+          }
+        }
+      }
+    },
+    "How many characters may differ from a known plate.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wie viele Zeichen von einem bekannten Kennzeichen abweichen dürfen."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hány karakter térhet el egy ismert rendszámtól."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoeveel tekens mogen afwijken van een bekend kenteken."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сколько символов может отличаться от известного номера."
+          }
+        }
+      }
+    },
+    "How many recent attempts the face library keeps.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wie viele der letzten Versuche die Gesichtsbibliothek behält."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hány legutóbbi próbálkozást őriz meg az arckönyvtár."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoeveel recente pogingen de gezichtenbibliotheek bewaart."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сколько последних попыток хранит библиотека лиц."
+          }
+        }
+      }
+    },
+    "How often a person's face has to be recognized before the name is given.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wie oft das Gesicht einer Person erkannt werden muss, bevor der Name vergeben wird."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hányszor kell felismerni egy személy arcát, mielőtt megkapja a nevet."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoe vaak het gezicht van een persoon herkend moet worden voordat de naam wordt gegeven."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сколько раз лицо человека должно быть распознано, прежде чем ему будет присвоено имя."
+          }
+        }
+      }
+    },
+    "Jina CLIP v2 is more accurate and understands more languages, but needs more memory. A GenAI provider with the Embedding role works too.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jina CLIP v2 ist genauer und versteht mehr Sprachen, braucht aber mehr Speicher. Ein GenAI-Anbieter mit der Rolle Einbettung geht auch."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A Jina CLIP v2 pontosabb és több nyelvet ért, de több memóriát igényel. Beágyazás szerepkörű GenAI-szolgáltató is választható."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jina CLIP v2 is nauwkeuriger en begrijpt meer talen, maar heeft meer geheugen nodig. Een GenAI-provider met de rol Embedding kan ook."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jina CLIP v2 точнее и понимает больше языков, но требует больше памяти. Подойдёт и поставщик GenAI с ролью «Встраивание»."
+          }
+        }
+      }
+    },
+    "Keeps a picture of every plate Frigate reads, to find out why one is missed.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Speichert ein Bild jedes Kennzeichens, das Frigate liest, um herauszufinden, warum eines verpasst wird."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Minden leolvasott rendszámról képet ment, hogy kideríthesd, miért marad ki egy."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bewaart een afbeelding van elk kenteken dat Frigate leest, om uit te zoeken waarom er een gemist wordt."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сохраняет изображение каждого считанного номера, чтобы выяснить, почему какой-то пропущен."
+          }
+        }
+      }
+    },
+    "Lowers the score of blurry faces, against false matches.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Senkt die Punktzahl unscharfer Gesichter, gegen falsche Treffer."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Csökkenti az elmosódott arcok pontszámát a téves egyezések ellen."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verlaagt de score van onscherpe gezichten, tegen onterechte herkenningen."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Снижает оценку размытых лиц, чтобы избежать ложных совпадений."
+          }
+        }
+      }
+    },
+    "Match distance": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abweichung"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Egyezési távolság"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Overeenkomstafstand"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Допуск совпадения"
+          }
+        }
+      }
+    },
+    "Min plate length": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mindestlänge"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Minimális rendszámhossz"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Minimale kentekenlengte"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Мин. длина номера"
+          }
+        }
+      }
+    },
+    "Minimum face area": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mindestgröße des Gesichts"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Minimális arcméret"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Minimale gezichtsgrootte"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Минимальная площадь лица"
+          }
+        }
+      }
+    },
+    "Minimum faces": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mindestanzahl Gesichter"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Minimális arcszám"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Minimum gezichten"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Минимум лиц"
+          }
+        }
+      }
+    },
+    "Minimum plate area": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mindestgröße des Kennzeichens"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Minimális rendszámméret"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Minimale kentekengrootte"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Минимальная площадь номера"
+          }
+        }
+      }
+    },
+    "Model size": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modellgröße"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modellméret"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modelgrootte"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Размер модели"
+          }
+        }
+      }
+    },
+    "Most servers do best with small.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Für die meisten Server ist klein am besten."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A legtöbb szerveren a kicsi a legjobb."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voor de meeste servers is klein het beste."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Для большинства серверов лучше всего маленькая."
+          }
+        }
+      }
+    },
+    "Plate format regex": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kennzeichenformat (Regex)"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rendszámformátum (regex)"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kentekenformaat (regex)"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Формат номера (regex)"
+          }
+        }
+      }
+    },
+    "Recognition": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erkennung"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Felismerés"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Herkenning"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Распознавание"
+          }
+        }
+      }
+    },
+    "Recognition threshold": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erkennungsschwelle"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Felismerési küszöb"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Herkenningsdrempel"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Порог распознавания"
+          }
+        }
+      }
+    },
+    "Reindex": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neu indizieren"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Újraindexelés"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opnieuw indexeren"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Переиндексация"
+          }
+        }
+      }
+    },
+    "Reindex all tracked objects?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle verfolgten Objekte neu indizieren?"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Újraindexeled az összes követett objektumot?"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle gevolgde objecten opnieuw indexeren?"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Переиндексировать все отслеживаемые объекты?"
+          }
+        }
+      }
+    },
+    "Reindex now": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jetzt neu indizieren"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Újraindexelés most"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nu opnieuw indexeren"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Переиндексировать сейчас"
+          }
+        }
+      }
+    },
+    "Reindexing has started. You can follow the progress in Explore.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Neuindizierung hat begonnen. Den Fortschritt kannst du in Erkunden verfolgen."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Az újraindexelés elindult. A haladást a Felfedezésben követheted."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Het opnieuw indexeren is begonnen. Je kunt de voortgang volgen in Verkennen."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Переиндексация запущена. Следить за ходом можно в разделе «Поиск»."
+          }
+        }
+      }
+    },
+    "Save attempts": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gespeicherte Versuche"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mentett próbálkozások"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bewaarde pogingen"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сохраняемые попытки"
+          }
+        }
+      }
+    },
+    "Save debug plates": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kennzeichen zur Fehlersuche speichern"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rendszámok mentése hibakereséshez"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kentekens bewaren voor foutopsporing"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сохранять номера для отладки"
+          }
+        }
+      }
+    },
+    "Sharpens plates before reading them. Levels above 5 mostly help with plates at night.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schärft Kennzeichen vor dem Lesen. Stufen über 5 helfen vor allem bei Kennzeichen in der Nacht."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Olvasás előtt élesíti a rendszámokat. Az 5 feletti szintek főleg éjszakai rendszámoknál segítenek."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verscherpt kentekens voordat ze gelezen worden. Niveaus boven 5 helpen vooral bij kentekens in het donker."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Повышает чёткость номеров перед распознаванием. Уровни выше 5 помогают в основном с номерами ночью."
+          }
+        }
+      }
+    },
+    "Small runs on the processor; large usually needs a graphics card.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klein läuft auf dem Prozessor; groß braucht meist eine Grafikkarte."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A kicsi a processzoron fut; a nagyhoz általában videokártya kell."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klein draait op de processor; groot heeft meestal een videokaart nodig."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Маленькая работает на процессоре; большой обычно нужна видеокарта."
+          }
+        }
+      }
+    },
+    "Smaller faces are not recognized; in pixels of the detect resolution.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kleinere Gesichter werden nicht erkannt; in Pixeln der Erkennungsauflösung."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A kisebb arcokat nem ismeri fel; az észlelési felbontás képpontjaiban."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kleinere gezichten worden niet herkend; in pixels van de detectieresolutie."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Лица меньшего размера не распознаются; в пикселях разрешения детекции."
+          }
+        }
+      }
+    },
+    "The GPU only works with an NVIDIA graphics card.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die GPU funktioniert nur mit einer NVIDIA-Grafikkarte."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A GPU csak NVIDIA videokártyával működik."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De GPU werkt alleen met een videokaart van NVIDIA."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GPU работает только с видеокартой NVIDIA."
+          }
+        }
+      }
+    },
+    "This can take a long time and keep the processor busy. You can follow the progress in Explore.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das kann lange dauern und den Prozessor auslasten. Den Fortschritt kannst du in Erkunden verfolgen."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ez sokáig tarthat, és leterhelheti a processzort. A haladást a Felfedezésben követheted."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dit kan lang duren en de processor bezighouden. Je kunt de voortgang volgen in Verkennen."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Это может занять много времени и загрузить процессор. Следить за ходом можно в разделе «Поиск»."
+          }
+        }
+      }
+    },
+    "Transcription device": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gerät für die Transkription"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Átírási eszköz"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apparaat voor transcriptie"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Устройство транскрипции"
+          }
+        }
+      }
+    },
+    "Transcription language": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transkriptionssprache"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Átírás nyelve"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transcriptietaal"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Язык транскрипции"
+          }
+        }
+      }
+    },
+    "Whisper runs on this server; a GenAI provider with the Transcription role works too.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Whisper läuft auf diesem Server; ein GenAI-Anbieter mit der Rolle Transkription geht auch."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A Whisper ezen a szerveren fut; Átírás szerepkörű GenAI-szolgáltató is választható."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Whisper draait op deze server; een GenAI-provider met de rol Transcriptie kan ook."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Whisper работает на этом сервере; подойдёт и поставщик GenAI с ролью «Транскрипция»."
+          }
+        }
+      }
+    },
+    "Unknown score threshold": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unbekannt-Schwelle"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ismeretlen küszöb"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drempel voor onbekend"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Порог неизвестного лица"
+          }
+        }
+      }
+    },
+    "Small model": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klein"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Small"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kicsi"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klein"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Маленькая"
+          }
+        }
+      }
+    },
+    "Large model": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Groß"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Large"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nagy"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Groot"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Большая"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

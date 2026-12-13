@@ -8,6 +8,7 @@ import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -21,6 +22,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.UnfoldMore
+import androidx.compose.material.icons.outlined.RecordVoiceOver
 import androidx.compose.material.icons.automirrored.outlined.Label
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.CenterFocusStrong
@@ -32,10 +36,11 @@ import androidx.compose.material.icons.outlined.Photo
 import androidx.compose.material.icons.outlined.Pin
 import androidx.compose.material.icons.outlined.Remove
 import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.SwapVert
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.Waves
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -119,6 +124,10 @@ sealed class FieldKind {
     data class Email(val placeholder: String) : FieldKind()
     /** Free text over several lines (a GenAI prompt); left empty, Frigate uses its own. */
     data class Prompt(val placeholder: String) : FieldKind()
+    /** One of a few values, picked from a menu: (value in the config, what the menu shows). */
+    data class Choice(val options: List<Pair<String, String>>) : FieldKind()
+    /** Text on one line (a plate format, a language code); left empty, the key is removed. */
+    data class Text(val placeholder: String) : FieldKind()
 }
 
 /** A setting in a form, at a dotted path under the section ("retain.default"). */
@@ -132,6 +141,7 @@ data class ConfigField(
     /** What Frigate uses when the config does not set it. */
     val defaultNumber: Double? = null,
     val defaultBool: Boolean? = null,
+    val defaultText: String? = null,
     /** Shown only while the toggle at this path is on (an alert's labels while alerts are on). */
     val shownWhen: String? = null,
 )
@@ -148,7 +158,7 @@ object ConfigTopics {
     /** Sections whose global value is every camera's default: a global change goes to all cameras. */
     private val cameraDefaults = setOf("detect", "objects", "motion", "record", "snapshots", "review", "audio", "notifications", "ffmpeg")
     private val cameraSections = setOf("detect", "record", "snapshots", "motion", "objects", "review", "audio", "notifications",
-        "live", "birdseye", "face_recognition", "lpr", "semantic_search", "mqtt", "onvif", "zones", "ui")
+        "live", "birdseye", "face_recognition", "lpr", "semantic_search", "audio_transcription", "mqtt", "onvif", "zones", "ui")
 
     fun topic(section: String, camera: String?): String? {
         if (camera != null) return if (section in cameraSections) "config/cameras/$camera/$section" else null
@@ -294,21 +304,10 @@ object ServerSections {
         }
         // Paths from the root of the config: GenAI's object descriptions and review summaries.
         GenAI.SECTION -> FormSpec(L(R.string.genai_title), L(R.string.genai_intro)) { config -> GenAI.formGroups(config) }
-        // Enrichments: one switch each; semantic search and face recognition load a model at start.
-        "semantic_search", "face_recognition", "lpr" -> {
-            val title = enrichmentTitle(section)
-            FormSpec(title) { _ ->
-                listOf(ConfigGroup(fields = listOf(ConfigField("enabled", title, FieldKind.Toggle, restart = section != "lpr"))))
-            }
-        }
+        "semantic_search", "face_recognition", "lpr", "audio_transcription", "classification" -> EnrichmentSections.spec(section, camera)
         else -> FormSpec(Format.prettyName(section)) { _ -> emptyList() }
     }
 
-    fun enrichmentTitle(section: String): String = when (section) {
-        "semantic_search" -> L(R.string.settings_semantic_search)
-        "face_recognition" -> L(R.string.settings_face_recognition)
-        else -> L(R.string.settings_lpr)
-    }
 }
 
 /** The value in the config for a field, or its default. */
@@ -317,6 +316,7 @@ private fun valueOf(raw: JsonElement?, field: ConfigField): ConfigValue = when (
     is FieldKind.Number -> ConfigValue.N(raw.dbl() ?: field.defaultNumber ?: 0.0)
     is FieldKind.Labels -> ConfigValue.Labels((raw.strings() ?: raw.str()?.let { listOf(it) } ?: emptyList()).sorted())
     is FieldKind.Email, is FieldKind.Prompt -> ConfigValue.Text(raw.str() ?: "")
+    is FieldKind.Choice, is FieldKind.Text -> ConfigValue.Text(raw.str() ?: field.defaultText ?: "")
 }
 
 /** A section of the config as a form, for all cameras or one. */
@@ -445,6 +445,7 @@ fun ConfigFormScreen(route: ConfigSectionRoute) {
                     group.fields.filter { it.footer != null }.forEach { Revealed(shown(it)) { Footnote(it.footer!!) } }
                 }
                 if (route.section == "ui" && camera != null) CameraPlaceCard(route.serverId, camera)
+                if (route.section == "semantic_search" && camera == null) ReindexCard(route.serverId)
             }
         }
     }
@@ -495,6 +496,41 @@ private fun FieldRow(field: ConfigField, value: ConfigValue?, changed: Boolean, 
             label = { Text(field.title, color = if (changed) MaterialTheme.colorScheme.primary else androidx.compose.ui.graphics.Color.Unspecified) },
             placeholder = { Text(kind.placeholder) },
             textStyle = MaterialTheme.typography.bodyMedium,
+        )
+        is FieldKind.Choice -> {
+            val current = (value as? ConfigValue.Text)?.value ?: ""
+            var open by remember { mutableStateOf(false) }
+            Row(
+                Modifier.fillMaxWidth().heightIn(min = 52.dp).clickable(enabled = enabled) { open = true }
+                    .padding(horizontal = 14.dp, vertical = 8.dp).dimmed(!enabled),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(field.title, Modifier.weight(1f).padding(end = 8.dp), style = MaterialTheme.typography.bodyLarge,
+                    color = if (changed) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface)
+                Box {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        // A value the menu does not offer (a provider since removed) shows as it is.
+                        Text(kind.options.firstOrNull { it.first == current }?.second ?: current,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+                        Icon(Icons.Filled.UnfoldMore, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    DropdownMenu(open, onDismissRequest = { open = false }) {
+                        for ((option, label) in kind.options) DropdownMenuItem(
+                            text = { Text(label) },
+                            trailingIcon = { if (option == current) Icon(Icons.Filled.Check, null) },
+                            onClick = { open = false; set(ConfigValue.Text(option)) },
+                        )
+                    }
+                }
+            }
+        }
+        is FieldKind.Text -> OutlinedTextField(
+            (value as? ConfigValue.Text)?.value ?: "", { set(ConfigValue.Text(it.trim())) },
+            Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp),
+            enabled = enabled, singleLine = true,
+            label = { Text(field.title, color = if (changed) MaterialTheme.colorScheme.primary else androidx.compose.ui.graphics.Color.Unspecified) },
+            placeholder = { Text(kind.placeholder) },
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii, capitalization = KeyboardCapitalization.None, autoCorrectEnabled = false),
         )
     }
 }
@@ -591,7 +627,7 @@ fun SectionLinks(serverId: String, camera: String?, config: JsonObject?) {
     val nav = LocalNav.current
     fun on(section: String): String =
         config[section]["enabled"].bool()?.let { L(if (it) R.string.settings_on else R.string.settings_off) } ?: ""
-    val rows = listOf(
+    val rows = mutableListOf(
         Triple(Icons.Outlined.Photo, "snapshots", R.string.settings_snapshots),
         Triple(Icons.Outlined.CenterFocusStrong, "detect", R.string.settings_object_detection),
         Triple(Icons.AutoMirrored.Outlined.Label, "objects", R.string.settings_objects),
@@ -600,29 +636,17 @@ fun SectionLinks(serverId: String, camera: String?, config: JsonObject?) {
         Triple(Icons.Outlined.Hearing, "audio", R.string.settings_audio_detection),
         Triple(Icons.Outlined.Notifications, "notifications", R.string.settings_notifications),
     )
+    // A camera's own enrichment settings, while the enrichment is on for the server.
+    val server = AppModel.connection(serverId)?.config
+    if (camera != null && server != null) {
+        if (server.faceRecognition) rows.add(Triple(Icons.Outlined.Face, "face_recognition", R.string.settings_face_recognition))
+        if (server.platesOnServer) rows.add(Triple(Icons.Outlined.Pin, "lpr", R.string.settings_lpr))
+        if (server.audioTranscription) rows.add(Triple(Icons.Outlined.RecordVoiceOver, "audio_transcription", R.string.enrich_audio_transcription))
+    }
     for ((icon, section, title) in rows) {
         RowDivider()
-        val value = if (section == "objects" || section == "review") "" else on(section)
+        val value = if (section in setOf("objects", "review", "face_recognition", "lpr", "audio_transcription")) "" else on(section)
         SettingsRow(icon, stringResource(title), value) { nav.navigate(ConfigSectionRoute(serverId, section, camera)) }
-    }
-}
-
-/** Enrichments live in separate top-level sections; one screen with a form per section. */
-@Composable
-fun EnrichmentsScreen(route: EnrichmentsRoute) {
-    val nav = LocalNav.current
-    ScreenScaffold(stringResource(R.string.settings_enrichments)) { inner ->
-        SettingsPage(inner) {
-            Text(stringResource(R.string.settings_enrichments_intro), style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant)
-            SectionCard {
-                listOf(Icons.Outlined.Search to "semantic_search", Icons.Outlined.Face to "face_recognition", Icons.Outlined.Pin to "lpr")
-                    .forEachIndexed { i, (icon, section) ->
-                        if (i > 0) RowDivider()
-                        SettingsRow(icon, ServerSections.enrichmentTitle(section)) { nav.navigate(ConfigSectionRoute(route.serverId, section)) }
-                    }
-            }
-        }
     }
 }
 

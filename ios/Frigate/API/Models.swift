@@ -22,6 +22,8 @@ struct FrigateConfig: Decodable {
     var semanticSearch = false
     /// Face recognition is on: the face library applies.
     var faceRecognition = false
+    /// Audio transcription is on for the server (Frigate 0.17+).
+    var audioTranscription = false
     /// Seconds Birdseye keeps a camera after its activity ends (birdseye.inactivity_threshold);
     /// "Now active" in Live keeps cameras as long.
     var inactivityThreshold: Double = 30
@@ -37,6 +39,7 @@ struct FrigateConfig: Decodable {
         case cameraGroups = "camera_groups"
         case semanticSearch = "semantic_search"
         case faceRecognition = "face_recognition"
+        case audioTranscription = "audio_transcription"
     }
 
     /// `genai` is a map of named providers, each with `roles`; older versions use one flat object.
@@ -73,6 +76,7 @@ struct FrigateConfig: Decodable {
         timeFormat = (try? c.decodeIfPresent(UISettings.self, forKey: .ui))??.time_format
         inactivityThreshold = ((try? c.decodeIfPresent(BirdseyeSettings.self, forKey: .birdseye))??.inactivity_threshold) ?? 30
         semanticSearch = (try? c.decodeIfPresent(CameraConfig.Toggle.self, forKey: .semanticSearch))??.enabled == true
+        audioTranscription = (try? c.decodeIfPresent(CameraConfig.Toggle.self, forKey: .audioTranscription))??.enabled == true
         if let face = (try? c.decodeIfPresent(FaceSettings.self, forKey: .faceRecognition)) ?? nil {
             faceRecognition = face.enabled == true
             faceRecognitionThreshold = face.recognition_threshold ?? 0.9

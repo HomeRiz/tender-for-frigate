@@ -24,8 +24,9 @@ struct ServerSettingsView: View {
 
     /// "Semantic search, LPR" for the enrichments that are on.
     private var enrichmentSummary: String {
-        let on: [(String, String)] = [("semantic_search", L("Search")), ("face_recognition", L("Faces")), ("lpr", L("Plates"))]
-        let names = on.filter { ((config?[$0.0] as? [String: Any])?["enabled"] as? Bool) == true }.map(\.1)
+        let on: [(String, String)] = [("semantic_search", L("Search")), ("face_recognition", L("Faces")), ("lpr", L("Plates")),
+                                      ("audio_transcription", L("Transcription")), ("classification.bird", L("Birds"))]
+        let names = on.filter { (config?.value(at: $0.0 + ".enabled") as? Bool) == true }.map(\.1)
         return names.isEmpty ? L("Off") : names.joined(separator: ", ")
     }
     /// The GenAI providers by name, or Off without any.
@@ -976,6 +977,7 @@ struct SectionLinks: View {
     let serverID: UUID
     let camera: String?
     let config: [String: Any]?
+    @Environment(AppModel.self) private var model
 
     var body: some View {
         row("photo", L("Snapshots"), on("snapshots")) { ServerSections.snapshots(serverID: serverID, camera: camera) }
@@ -985,6 +987,18 @@ struct SectionLinks: View {
         row("eye", L("Review"), nil) { ServerSections.review(serverID: serverID, camera: camera) }
         row("ear", L("Audio detection"), on("audio")) { ServerSections.audio(serverID: serverID, camera: camera) }
         row("bell", L("Notifications"), on("notifications")) { ServerSections.notifications(serverID: serverID, camera: camera) }
+        // A camera's own enrichment settings, while the enrichment is on for the server.
+        if let camera, let server = model.connection(for: serverID)?.config {
+            if server.faceRecognition {
+                row("face.smiling", L("Face recognition"), nil) { EnrichmentSections.faceRecognition(serverID: serverID, camera: camera) }
+            }
+            if server.platesOnServer {
+                row("123.rectangle", L("License plate recognition"), nil) { EnrichmentSections.plates(serverID: serverID, camera: camera) }
+            }
+            if server.audioTranscription {
+                row("text.bubble", L("Audio transcription"), nil) { EnrichmentSections.audioTranscription(serverID: serverID, camera: camera) }
+            }
+        }
     }
 
     /// "On" or "Off" for a section's switch, when the config is at hand.
