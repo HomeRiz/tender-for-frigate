@@ -66,6 +66,7 @@ object Secrets {
     fun read(account: String): String? = prefs.getString(account, null)
     fun write(account: String, value: String) { prefs.edit().putString(account, value).apply() }
     fun delete(account: String) { prefs.edit().remove(account).apply() }
+    fun keys(): Set<String> = runCatching { prefs.all.keys.toSet() }.getOrDefault(emptySet())
 }
 
 /** The app's own settings, as UserDefaults in the iOS app. */
