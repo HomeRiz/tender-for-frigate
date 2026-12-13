@@ -8,6 +8,16 @@ import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -577,7 +587,8 @@ fun SaveBar(
     }
 }
 
-/** − value +, for days, seconds and other numbers. */
+/** − value +, for days, seconds and other numbers. A tap on the value lets you type it, for a jump
+ *  the buttons would take long for (1000 px to 100). */
 @Composable
 fun NumberStepper(
     value: Double,
@@ -591,19 +602,80 @@ fun NumberStepper(
 ) {
     // Steps of 0.05 add up to 0.30000000000000004 otherwise.
     fun round(v: Double) = Math.round(v * 10000) / 10000.0
+    // Scores are typed as a percentage, as they are shown.
+    val scale = if (unit == "score") 100.0 else 1.0
+    var editing by remember { mutableStateOf(false) }
+    var text by remember { mutableStateOf(TextFieldValue("")) }
+    val focus = remember { FocusRequester() }
+    var hadFocus by remember { mutableStateOf(false) }
+    var hint by remember { mutableStateOf("") }
+    // The value the field last passed on: anything else (Undo, − or +) closes the field.
+    var expected by remember { mutableStateOf(value) }
+    LaunchedEffect(value) { if (editing && value != expected) editing = false }
+    // A typed number within the limits counts at once, so closing the keyboard any way keeps it.
+    fun typed(t: String) {
+        val n = (t.replace(',', '.').trim().toDoubleOrNull() ?: return) / scale
+        val r = if (step >= 1) Math.rint(n) else Math.round(n * 100) / 100.0
+        if (r in min..max && r != value) { expected = r; set(r) }
+    }
+    fun commit() {
+        if (!editing) return
+        editing = false
+        val typed = text.text.replace(',', '.').trim().toDoubleOrNull() ?: return
+        var n = typed / scale
+        // Whole steps take whole numbers; finer ones keep two decimals.
+        n = if (step >= 1) Math.rint(n) else Math.round(n * 100) / 100.0
+        n = n.coerceIn(min, max)
+        if (n != value) set(n)
+    }
+    val color = if (highlighted) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
     Row(
-        Modifier.border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(8.dp)).dimmed(!enabled),
+        Modifier.border(1.dp, if (editing) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(8.dp))
+            .dimmed(!enabled),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         IconButton(onClick = { set(round(maxOf(min, value - step))) }, enabled = enabled && value > min, modifier = Modifier.size(40.dp)) {
             Icon(Icons.Outlined.Remove, stringResource(R.string.settings_less))
         }
-        Text(
-            stepperLabel(value, unit), Modifier.widthIn(min = 64.dp),
-            style = MaterialTheme.typography.bodyMedium.merge(MonoDigits), fontWeight = FontWeight.SemiBold, maxLines = 1,
-            color = if (highlighted) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
-            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-        )
+        val style = MaterialTheme.typography.bodyMedium.merge(MonoDigits).copy(fontWeight = FontWeight.SemiBold, color = color,
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+        if (editing) {
+            Row(Modifier.widthIn(min = 64.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
+                BasicTextField(
+                    text, { text = it; typed(it.text) },
+                    Modifier.width(IntrinsicSize.Min).widthIn(min = 24.dp).focusRequester(focus)
+                        .onFocusChanged { if (it.isFocused) hadFocus = true else if (hadFocus) commit() },
+                    textStyle = style, singleLine = true,
+                    cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done),
+                    keyboardActions = KeyboardActions(onDone = { commit() }),
+                    // Empty, with the current value as the hint: typing replaces it at once.
+                    decorationBox = { inner ->
+                        Box(contentAlignment = Alignment.Center) {
+                            if (text.text.isEmpty()) Text(hint, style = style.copy(color = MaterialTheme.colorScheme.onSurfaceVariant))
+                            inner()
+                        }
+                    },
+                )
+                val typedUnit = when (unit) { "score" -> "%"; "", "d" -> null; else -> unit }
+                typedUnit?.let { Text(" $it", style = style.copy(color = MaterialTheme.colorScheme.onSurfaceVariant)) }
+            }
+            LaunchedEffect(Unit) { focus.requestFocus() }
+        } else {
+            Text(
+                stepperLabel(value, unit),
+                Modifier.widthIn(min = 64.dp).clickable(enabled = enabled) {
+                    val n = value * scale
+                    val start = if (n == Math.rint(n)) n.toLong().toString() else n.toString()
+                    hint = start
+                    expected = value
+                    text = TextFieldValue("")
+                    hadFocus = false
+                    editing = true
+                },
+                style = style, maxLines = 1,
+            )
+        }
         IconButton(onClick = { set(round(minOf(max, value + step))) }, enabled = enabled && value < max, modifier = Modifier.size(40.dp)) {
             Icon(Icons.Outlined.Add, stringResource(R.string.settings_more))
         }

@@ -407,7 +407,8 @@ struct SaveBar: View {
     }
 }
 
-/// − value +, for days, seconds and other whole numbers.
+/// − value +, for days, seconds and other whole numbers. A tap on the value lets you type it, for a
+/// jump the buttons would take long for (1000 px to 100).
 struct NumberStepper: View {
     let value: Double
     let unit: String
@@ -418,16 +419,39 @@ struct NumberStepper: View {
     var enabled = true
     let set: (Double) -> Void
 
+    @State private var editing = false
+    @State private var text = ""
+    @FocusState private var focused: Bool
+    /// The value the field last passed on: anything else (Undo, − or +) closes the field.
+    @State private var expected: Double = 0
+
     var body: some View {
         HStack(spacing: 0) {
             Button { set(Swift.max(min, value - step)) } label: {
                 Image(systemName: "minus").frame(width: 36, height: 30).contentShape(Rectangle())
             }
             .disabled(value <= min)
-            Text(label)
-                .font(.system(size: 14, weight: .semibold).monospacedDigit())
-                .foregroundStyle(highlighted ? Theme.accent : Theme.text)
-                .frame(minWidth: 64)
+            Group {
+                if editing {
+                    HStack(spacing: 3) {
+                        // Empty, with the current value as the hint: typing replaces it at once.
+                        TextField(currentText, text: $text)
+                            .keyboardType(.numbersAndPunctuation)
+                            .multilineTextAlignment(.trailing)
+                            .focused($focused)
+                            .onSubmit(commit)
+                            .onChange(of: text) { _, t in typed(t) }
+                            .fixedSize()
+                        if let typedUnit { Text(typedUnit).foregroundStyle(Theme.textSecondary) }
+                    }
+                } else {
+                    Button(action: startEditing) { Text(label) }
+                        .buttonStyle(.plain)
+                }
+            }
+            .font(.system(size: 14, weight: .semibold).monospacedDigit())
+            .foregroundStyle(highlighted ? Theme.accent : Theme.text)
+            .frame(minWidth: 64)
             Button { set(Swift.min(max, value + step)) } label: {
                 Image(systemName: "plus").frame(width: 36, height: 30).contentShape(Rectangle())
             }
@@ -436,9 +460,55 @@ struct NumberStepper: View {
         .font(.system(size: 13, weight: .bold))
         .foregroundStyle(Theme.accent)
         .background(Theme.control, in: RoundedRectangle(cornerRadius: 8))
-        .overlay(RoundedRectangle(cornerRadius: 8).stroke(Theme.controlBorder, lineWidth: 1))
+        .overlay(RoundedRectangle(cornerRadius: 8).stroke(editing ? Theme.accent : Theme.controlBorder, lineWidth: 1))
         .disabled(!enabled)
         .opacity(enabled ? 1 : 0.5)
+        .onChange(of: focused) { _, now in if !now && editing { commit() } }
+        .onChange(of: value) { _, now in
+            if editing && now != expected { editing = false; focused = false }
+        }
+    }
+
+    /// Scores are typed as a percentage, as they are shown.
+    private var scale: Double { unit == "score" ? 100 : 1 }
+
+    /// The unit after the field while typing: "%" for scores, nothing for days (the label says "days").
+    private var typedUnit: String? {
+        switch unit {
+        case "score": return "%"
+        case "", "d": return nil
+        default: return unit
+        }
+    }
+
+    private var currentText: String {
+        let n = value * scale
+        return n.rounded() == n ? String(Int(n)) : String(n)
+    }
+
+    private func startEditing() {
+        text = ""
+        expected = value
+        editing = true
+        focused = true
+    }
+
+    /// A typed number within the limits counts at once, so leaving the field any way keeps it.
+    private func typed(_ t: String) {
+        guard let n = Double(t.replacingOccurrences(of: ",", with: ".").trimmingCharacters(in: .whitespaces)) else { return }
+        let r = step >= 1 ? (n / scale).rounded() : (n / scale * 100).rounded() / 100
+        if r >= min && r <= max && r != value { expected = r; set(r) }
+    }
+
+    private func commit() {
+        editing = false
+        focused = false
+        guard let typed = Double(text.replacingOccurrences(of: ",", with: ".").trimmingCharacters(in: .whitespaces)) else { return }
+        var n = typed / scale
+        // Whole steps take whole numbers; finer ones keep two decimals.
+        n = step >= 1 ? n.rounded() : (n * 100).rounded() / 100
+        n = Swift.min(max, Swift.max(min, n))
+        if n != value { set(n) }
     }
 
     private var label: String {
