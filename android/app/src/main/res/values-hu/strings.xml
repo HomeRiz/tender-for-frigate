@@ -55,6 +55,7 @@
     <string name="local">Helyi</string>
     <string name="not_reachable">Nem érhető el</string>
     <string name="all_servers">Összes szerver</string>
+    <string name="filter_servers">Szerverek</string>
     <string name="server">Szerver</string>
     <string name="back">Vissza</string>
     <string name="try_again">Újra</string>

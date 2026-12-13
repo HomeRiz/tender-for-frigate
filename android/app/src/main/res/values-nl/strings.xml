@@ -53,6 +53,7 @@
     <string name="local">Lokaal</string>
     <string name="not_reachable">Niet bereikbaar</string>
     <string name="all_servers">Alle servers</string>
+    <string name="filter_servers">Servers</string>
     <string name="server">Server</string>
     <string name="back">Terug</string>
     <string name="try_again">Probeer opnieuw</string>

@@ -55,6 +55,7 @@
     <string name="local">Local</string>
     <string name="not_reachable">Not reachable</string>
     <string name="all_servers">All servers</string>
+    <string name="filter_servers">Servers</string>
     <string name="server">Server</string>
     <string name="back">Back</string>
     <string name="try_again">Try again</string>

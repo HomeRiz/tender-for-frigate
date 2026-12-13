@@ -15,6 +15,8 @@ struct ReviewView: View {
     @State private var markingAll = false
     /// Selected cameras, as `ServerConnection.cameraKey`s: two servers can each have a camera of the same name.
     @State private var cameraFilter: Set<String> = []
+    /// Servers picked here, out of those in Live's choice; empty is all of them.
+    @State private var serverFilter: Set<UUID> = []
     @State private var labelFilter: Set<String> = []
     @State private var zoneFilter: Set<String> = []
     /// Remembered, like the last choice in Frigate's web UI would be per browser.
@@ -36,10 +38,15 @@ struct ReviewView: View {
 
     private let pageSize = 60
 
-    private var connections: [ServerConnection] { model.reviewConnections.filter(\.isOnline) }
+    /// The online servers in Live's choice (all servers, or one).
+    private var scopeOnline: [ServerConnection] { model.reviewConnections.filter(\.isOnline) }
+    /// Those the server filter leaves.
+    private var connections: [ServerConnection] {
+        scopeOnline.filter { serverFilter.isEmpty || serverFilter.contains($0.server.id) }
+    }
 
     private var filterKey: String {
-        "\(kind)|\(cameraFilter.sorted())|\(labelFilter.sorted())|\(zoneFilter.sorted())|\(unreviewedOnly)|\(range)|\(model.reviewConnections.map { "\($0.id)\($0.isOnline)" })"
+        "\(kind)|\(cameraFilter.sorted())|\(labelFilter.sorted())|\(zoneFilter.sorted())|\(serverFilter.sorted { $0.uuidString < $1.uuidString })|\(unreviewedOnly)|\(range)|\(model.reviewConnections.map { "\($0.id)\($0.isOnline)" })"
     }
 
     var body: some View {
@@ -91,7 +98,14 @@ struct ReviewView: View {
             }
             // A server that leaves the scope takes its cameras out of the filter, so the chip counts what the list shows.
             .onChange(of: model.reviewConnections.map(\.id), initial: true) { _, _ in
+                let servers = serverFilter.filter { id in model.reviewConnections.contains { $0.server.id == id } }
+                if servers != serverFilter { serverFilter = servers }
                 let kept = cameraFilter.filter { key in model.reviewConnections.contains { $0.owns(cameraKey: key) } }
+                if kept != cameraFilter { cameraFilter = kept }
+            }
+            // Likewise for servers left out by the server filter.
+            .onChange(of: serverFilter) { _, _ in
+                let kept = cameraFilter.filter { key in connections.contains { $0.owns(cameraKey: key) } }
                 if kept != cameraFilter { cameraFilter = kept }
             }
             .task(id: filterKey) { await reload() }
@@ -208,7 +222,7 @@ struct ReviewView: View {
     /// Cameras, labels, zones or a day other than the default. "Unreviewed" is a remembered
     /// choice rather than a filter, so clearing leaves it as it is.
     private var filtersActive: Bool {
-        !cameraFilter.isEmpty || !labelFilter.isEmpty || !zoneFilter.isEmpty || range != .last24Hours
+        !serverFilter.isEmpty || !cameraFilter.isEmpty || !labelFilter.isEmpty || !zoneFilter.isEmpty || range != .last24Hours
     }
 
     private var filterChips: some View {
@@ -216,7 +230,7 @@ struct ReviewView: View {
                 // First, so the way back to the default view needs no scrolling and stays put.
                 if filtersActive {
                     Button {
-                        cameraFilter = []; labelFilter = []; zoneFilter = []; range = .last24Hours
+                        serverFilter = []; cameraFilter = []; labelFilter = []; zoneFilter = []; range = .last24Hours
                     } label: {
                         LucideIcon(name: "LuFilterX", size: 17)
                             .foregroundStyle(Theme.text)
@@ -227,6 +241,22 @@ struct ReviewView: View {
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel("Clear filters")
+                }
+                // With several servers in view: which of them to show, without changing Live's choice.
+                if scopeOnline.count > 1 {
+                    Menu {
+                        MenuCheck(L("All servers"), isOn: serverFilter.isEmpty) { serverFilter = [] }
+                        Divider()
+                        ForEach(scopeOnline) { conn in
+                            let id = conn.server.id
+                            MenuCheck(conn.server.name, isOn: serverFilter.contains(id)) {
+                                if serverFilter.contains(id) { serverFilter.remove(id) } else { serverFilter.insert(id) }
+                            }
+                        }
+                    } label: {
+                        Chip(title: serverFilter.isEmpty ? L("Servers") : connections.map(\.server.name).joined(separator: ", "),
+                             outlined: !serverFilter.isEmpty, trailingChevron: true)
+                    }
                 }
                 Menu {
                     MenuCheck(L("All cameras"), isOn: cameraFilter.isEmpty) { cameraFilter = [] }

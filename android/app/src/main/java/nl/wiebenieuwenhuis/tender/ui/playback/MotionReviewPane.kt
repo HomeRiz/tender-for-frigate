@@ -107,13 +107,15 @@ fun MotionReviewPane(
     cameraFilter: Set<String> = emptySet(),
     start: Double? = null,
     end: Double? = null,
+    /** Only these servers, by id (empty: all in Live's choice). */
+    servers: Set<String> = emptySet(),
 ) {
     val nav = LocalNav.current
     val scope = rememberCoroutineScope()
     // Tablet: larger previews, buttons and timeline. Not on a phone held sideways, nor in a window too low for it.
     val wide = nl.wiebenieuwenhuis.tender.ui.components.isWideLayout() &&
         currentWindowAdaptiveInfo().windowSizeClass.isHeightAtLeastBreakpoint(WindowSizeClass.HEIGHT_DP_MEDIUM_LOWER_BOUND)
-    val connections = AppModel.scopedConnections.filter { it.isOnline }
+    val connections = AppModel.scopedConnections.filter { it.isOnline && (servers.isEmpty() || it.id in servers) }
     val cams = connections.flatMap { c ->
         c.camerasIn(cameraFilter).map { MotionCam(c, it) }
     }

@@ -59,6 +59,7 @@
     <string name="local">Локально</string>
     <string name="not_reachable">Недоступен</string>
     <string name="all_servers">Все серверы</string>
+    <string name="filter_servers">Серверы</string>
     <string name="server">Сервер</string>
     <string name="back">Назад</string>
     <string name="try_again">Повторить</string>
