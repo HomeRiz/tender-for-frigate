@@ -237,7 +237,7 @@ fun ServerSettingsScreen(route: ServerSettingsRoute) {
                 if (conn.client != null && !nl.wiebenieuwenhuis.tender.ui.components.Tv.isTv) {
                     RowDivider()
                     SettingsRow(Icons.Outlined.Public, stringResource(R.string.settings_open_web_interface),
-                        stringResource(R.string.settings_all_settings), chevron = false) { nav.navigate(WebInterfaceRoute(serverId)) }
+                        stringResource(R.string.settings_all_settings), chevron = false) { nav.navigate(WebInterfaceRoute(serverId, "settings")) } // Straight to Frigate's settings page.
                 }
                 if (isAdmin) {
                     RowDivider()

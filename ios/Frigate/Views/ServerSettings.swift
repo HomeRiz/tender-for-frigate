@@ -137,7 +137,8 @@ struct ServerSettingsView: View {
                             Divider().overlay(Theme.cardBorder)
                         }
                         if let web = conn.client?.baseURL {
-                            Button { webInterface = ServersView.WebTarget(url: web, title: conn.server.name) } label: {
+                            // Straight to Frigate's settings page, the settings the app does not have.
+                            Button { webInterface = ServersView.WebTarget(url: web.appendingPathComponent("settings"), title: conn.server.name) } label: {
                                 SettingsRow(icon: "safari", tint: Theme.accent, title: L("Open the web interface"),
                                             value: L("All settings"), chevron: false)
                             }
