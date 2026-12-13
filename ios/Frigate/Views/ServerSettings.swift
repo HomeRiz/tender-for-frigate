@@ -36,6 +36,11 @@ struct ServerSettingsView: View {
     }
     /// Login is on (auth.enabled; on unless the config turns it off).
     private var authEnabled: Bool { ((config?["auth"] as? [String: Any])?["enabled"] as? Bool) ?? true }
+    /// How many viewer roles of its own the server has ("" for none).
+    private var customRoles: String {
+        let roles = ((config?["auth"] as? [String: Any])?["roles"] as? [String: Any])?.keys.filter { $0 != "admin" && $0 != "viewer" } ?? []
+        return roles.isEmpty ? "" : "\(roles.count)"
+    }
     /// Without authentication Frigate treats everyone as admin.
     private var isAdmin: Bool { role == nil || role == "admin" }
 
@@ -101,6 +106,11 @@ struct ServerSettingsView: View {
                         if isAdmin && authEnabled {
                             NavigationLink { UsersView(serverID: serverID) } label: {
                                 SettingsRow(icon: "person.crop.circle", tint: Theme.accent, title: L("Users"))
+                            }
+                            .buttonStyle(.plain)
+                            Divider().overlay(Theme.cardBorder)
+                            NavigationLink { RolesView(serverID: serverID) } label: {
+                                SettingsRow(icon: "person.badge.key", tint: Theme.accent, title: L("Roles"), value: customRoles)
                             }
                             .buttonStyle(.plain)
                             Divider().overlay(Theme.cardBorder)
@@ -1004,6 +1014,9 @@ struct SectionLinks: View {
             }
             if server.audioTranscription {
                 row("text.bubble", L("Audio transcription"), nil) { EnrichmentSections.audioTranscription(serverID: serverID, camera: camera) }
+            }
+            if server.semanticSearch, model.connection(for: serverID)?.isAdmin == true {
+                row("bolt", L("Triggers"), nil) { TriggersView(serverID: serverID, camera: camera) }
             }
         }
     }

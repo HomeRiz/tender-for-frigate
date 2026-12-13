@@ -439,6 +439,39 @@ class FrigateClient(val baseUrl: HttpUrl, private val base: OkHttpClient? = null
     suspend fun subLabels(): List<String> = list("api/sub_labels") { it.str() }
     suspend fun recognizedPlates(): List<String> = list("api/recognized_license_plates") { it.str() }
 
+    // MARK: Triggers
+
+    /** When one of a camera's triggers last fired, and for which tracked object. */
+    data class TriggerStatus(val lastTriggered: Double?, val eventId: String?)
+
+    /** Each trigger's status on a camera; empty when it has none yet (Frigate answers 404 then). Admin only. */
+    suspend fun triggerStatus(camera: String): Map<String, TriggerStatus> {
+        val triggers = runCatching { json("api/triggers/status/$camera") }.getOrNull()["triggers"].obj() ?: return emptyMap()
+        return triggers.mapValues { (_, t) -> TriggerStatus(t["last_triggered"].dbl(), t["triggering_event_id"].str()) }
+    }
+
+    /**
+     * Makes the search data Frigate compares tracked objects with: from the text of a description
+     * trigger, or the picture of a thumbnail trigger (`data` is the tracked object's id). A new
+     * trigger is POSTed, an existing one PUT, as Frigate's Triggers page does. Admin only.
+     */
+    suspend fun saveTriggerEmbedding(camera: String, name: String, type: String, data: String, threshold: Double, isNew: Boolean) {
+        val body = mapOf("type" to type, "data" to data, "threshold" to threshold)
+        val reply = if (isNew) send("POST", "api/trigger/embedding", body, mapOf("camera_name" to camera, "name" to name))
+            else send("PUT", "api/trigger/embedding/$camera/$name", body)
+        requireSuccess(reply)
+    }
+
+    suspend fun deleteTriggerEmbedding(camera: String, name: String) {
+        requireSuccess(send("DELETE", "api/trigger/embedding/$camera/$name", null))
+    }
+
+    /** Frigate's trigger calls answer 200 with `"success": false` (or nothing) when they fail. */
+    private fun requireSuccess(reply: ByteArray) {
+        val obj = runCatching { FrigateJson.parseToJsonElement(reply.decodeToString()) }.getOrNull()
+        if (obj["success"].bool() != true) throw FrigateException.Http(400, obj["message"].str())
+    }
+
     /** The review item an object belongs to, for playing its video. */
     suspend fun reviewForEvent(id: String): ReviewItem =
         withReviewedStatus(ReviewItem.from(json("api/review/event/$id")) ?: throw FrigateException.NotFrigate())

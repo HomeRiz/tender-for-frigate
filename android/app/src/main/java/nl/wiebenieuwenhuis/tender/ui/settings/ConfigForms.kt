@@ -50,6 +50,7 @@ import androidx.compose.material.icons.outlined.SwapVert
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material.icons.outlined.Apps
+import androidx.compose.material.icons.outlined.Bolt
 import androidx.compose.material.icons.outlined.SmartDisplay
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.OpenWith
@@ -469,7 +470,7 @@ fun ConfigFormScreen(route: ConfigSectionRoute) {
                     group.fields.filter { it.footer != null }.forEach { Revealed(shown(it)) { Footnote(it.footer!!) } }
                 }
                 if (route.section == "ui" && camera != null) CameraPlaceCard(route.serverId, camera)
-                if (route.section == "semantic_search" && camera == null) ReindexCard(route.serverId)
+                if (route.section == "semantic_search" && camera == null) { ReindexCard(route.serverId); TriggersCard(route.serverId) }
                 if (route.section == "lpr" && camera == null) PlateListsCard(route.serverId)
             }
         }
@@ -761,6 +762,10 @@ fun SectionLinks(serverId: String, camera: String?, config: JsonObject?) {
         RowDivider()
         val value = if (section in setOf("objects", "review", "face_recognition", "lpr", "audio_transcription", "live", "timestamp_style", "onvif")) "" else on(section)
         SettingsRow(icon, stringResource(title), value) { nav.navigate(ConfigSectionRoute(serverId, section, camera)) }
+    }
+    if (camera != null && server?.semanticSearch == true && AppModel.connection(serverId)?.isAdmin == true) {
+        RowDivider()
+        SettingsRow(Icons.Outlined.Bolt, stringResource(R.string.triggers_title)) { nav.navigate(TriggersRoute(serverId, camera)) }
     }
 }
 

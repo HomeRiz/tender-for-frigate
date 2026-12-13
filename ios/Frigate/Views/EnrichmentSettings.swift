@@ -26,7 +26,10 @@ enum EnrichmentSections {
     static func semanticSearch(serverID: UUID) -> ConfigFormView {
         ConfigFormView(serverID: serverID, section: "semantic_search", camera: nil, title: L("Semantic search"),
                        intro: L("Find tracked objects in Explore by describing them or by a picture that looks alike."),
-                       extra: AnyView(ReindexCard(serverID: serverID))) { config in
+                       extra: AnyView(VStack(alignment: .leading, spacing: 8) {
+                           ReindexCard(serverID: serverID)
+                           TriggersCard(serverID: serverID)
+                       })) { config in
             [ConfigGroup(fields: [ConfigField(path: "enabled", title: L("Semantic search"), kind: .toggle, restart: true)]),
              ConfigGroup(title: L("Model"), fields: [
                 ConfigField(path: "model", title: L("Model"),

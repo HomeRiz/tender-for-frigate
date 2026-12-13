@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AccountCircle
+import androidx.compose.material.icons.outlined.Key
 import androidx.compose.material.icons.outlined.ChatBubbleOutline
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Description
@@ -58,6 +59,7 @@ import nl.wiebenieuwenhuis.tender.api.L
 import nl.wiebenieuwenhuis.tender.api.bool
 import nl.wiebenieuwenhuis.tender.api.dbl
 import nl.wiebenieuwenhuis.tender.api.get
+import nl.wiebenieuwenhuis.tender.api.obj
 import nl.wiebenieuwenhuis.tender.app.AppModel
 import nl.wiebenieuwenhuis.tender.app.ServerConfig
 import nl.wiebenieuwenhuis.tender.app.ServerConnection
@@ -110,6 +112,10 @@ fun NavGraphBuilder.settingsDestinations() {
     composable<CameraOrderRoute> { CameraOrderScreen(it.toRoute()) }
     composable<KnownPlatesRoute> { KnownPlatesScreen(it.toRoute()) }
     composable<ReplaceRulesRoute> { ReplaceRulesScreen(it.toRoute()) }
+    composable<RolesRoute> { RolesScreen(it.toRoute()) }
+    composable<RoleEditRoute> { RoleEditScreen(it.toRoute()) }
+    composable<TriggersRoute> { TriggersScreen(it.toRoute()) }
+    composable<TriggerEditRoute> { TriggerEditScreen(it.toRoute()) }
     composable<SystemStatusRoute> { SystemStatusScreen(it.toRoute()) }
     composable<TelemetryRoute> { TelemetryScreen(it.toRoute()) }
     composable<TelemetryReportRoute> { TelemetryReportScreen(it.toRoute()) }
@@ -208,6 +214,11 @@ fun ServerSettingsScreen(route: ServerSettingsRoute) {
             SectionCard {
                 if (isAdmin && authEnabled) {
                     SettingsRow(Icons.Outlined.AccountCircle, stringResource(R.string.settings_users)) { nav.navigate(UsersRoute(serverId)) }
+                    RowDivider()
+                    val customRoles = config["auth"]["roles"].obj()?.keys?.count { it != "admin" && it != "viewer" } ?: 0
+                    SettingsRow(Icons.Outlined.Key, stringResource(R.string.roles_title), if (customRoles > 0) "$customRoles" else "") {
+                        nav.navigate(RolesRoute(serverId))
+                    }
                     RowDivider()
                 }
                 // Frigate 0.19's notices: how many need attention.
