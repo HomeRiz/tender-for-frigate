@@ -1,7 +1,6 @@
 package nl.wiebenieuwenhuis.tender.ui.playback
 
 import android.os.SystemClock
-import kotlin.math.abs
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -21,6 +20,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -66,7 +66,7 @@ internal fun PlaybackCameraStrip(
     val conn = state.conn ?: return
     if (conn.cameras.size < 2) return
     CameraStrip(conn, state.camera, { state.wallTime }, { state.player.wantsToPlay && state.scrubTime == null },
-        state.dayStart, state.dayEnd, height, modifier, onVideo, margin) {
+        { state.player.rate }, state.dayStart, state.dayEnd, height, modifier, onVideo, margin) {
         state.switchCamera(it)
         onUse()
     }
@@ -79,6 +79,8 @@ private fun CameraStrip(
     wallTime: () -> Double,
     /** Plays on (not paused, not scrubbed). */
     playing: () -> Boolean,
+    /** The speed the video plays at. */
+    rate: () -> Float,
     dayStart: Double,
     dayEnd: Double,
     height: Dp,
@@ -112,16 +114,22 @@ private fun CameraStrip(
         }
         loaded = true
         shown.show(wallTime())
+        if (playing()) shown.play(wallTime(), rate())
     }
-    // While the timeline flies by, a few times a second: each is a seek in every camera's preview.
-    // A newer second restarts this with less of the wait left, so the latest moment always shows.
-    // While the video plays on, as in Frigate, the row stays where it was, and follows only after
-    // a jump or every half minute: a seek in every camera's preview each second took the phone's
-    // video decoders and the connection away from the recording, which then stuttered and stalled.
+    // While the video plays on, the previews play along: each checks once a second and seeks only
+    // after a jump or when it drifted (a seek in every camera's preview each second took the
+    // phone's video decoders and the connection away from the recording, which then stuttered).
+    // Paused or scrubbed, each moment once per second, while the timeline flies by a few times a
+    // second: each is a seek in every camera's preview. A newer second restarts this with less
+    // of the wait left, so the latest moment always shows.
+    val isPlaying by remember { derivedStateOf { playing() } }
+    val speed by remember { derivedStateOf { rate() } }
+    DisposableEffect(conn.id) { onDispose { previews.values.forEach { it.stopFollowing() } } }
     val lastShow = remember { longArrayOf(0L) }
-    LaunchedEffect(second, current) {
+    LaunchedEffect(second, current, isPlaying, speed) {
         shown.follow(current)
-        if (playing() && shown.upToDate && abs(wallTime() - shown.time) < PLAYING_REFRESH) return@LaunchedEffect
+        if (isPlaying) { shown.play(wallTime(), speed); return@LaunchedEffect }
+        shown.stop()
         val wait = 250 - (SystemClock.uptimeMillis() - lastShow[0])
         if (wait > 0) delay(wait)
         lastShow[0] = SystemClock.uptimeMillis()
@@ -170,22 +178,20 @@ private fun hasMotion(list: List<MotionActivity>?, t: Double): Boolean {
     return (list[found].motion ?: 0.0) > 0
 }
 
-/** How far the playhead may play on before the row follows it. */
-private const val PLAYING_REFRESH = 30.0
-
-/** The moment the strip's previews show, and the camera playing then (its preview is not in the row). */
+/** The strip's previews, and the camera playing (its preview is not in the row). */
 private class StripMoment(private val previews: Map<String, PreviewScrubber>, var current: String) {
-    var time = Double.NaN
-    private var shownFor = ""
-
     fun follow(camera: String) { current = camera }
 
-    /** Shown since the camera playing was picked: the one before it is in the row now. */
-    val upToDate: Boolean get() = shownFor == current
-
     fun show(t: Double) {
-        time = t
-        shownFor = current
         for ((name, p) in previews) if (name != current) p.show(t)
+    }
+
+    /** Plays the row's previews along with the video, from [t] at [rate]. */
+    fun play(t: Double, rate: Float) {
+        for ((name, p) in previews) if (name == current) p.stopFollowing() else p.follow(t, rate)
+    }
+
+    fun stop() {
+        for (p in previews.values) p.stopFollowing()
     }
 }

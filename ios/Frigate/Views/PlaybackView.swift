@@ -713,7 +713,7 @@ struct PlaybackView: View {
     private func cameraStrip(height: CGFloat, onVideo: Bool = false, margin: CGFloat = 16) -> some View {
         if let conn, conn.cameras.count > 1 {
             PlaybackCameraStrip(conn: conn, current: camera, wallTime: wallTime,
-                                playing: player.wantsToPlay && scrubTime == nil, dayStart: dayStart, dayEnd: dayEnd,
+                                playing: player.wantsToPlay && scrubTime == nil, rate: player.rate, dayStart: dayStart, dayEnd: dayEnd,
                                 height: height, onVideo: onVideo, margin: margin) { name in
                 selectCamera(name)
                 keepOverlay()
