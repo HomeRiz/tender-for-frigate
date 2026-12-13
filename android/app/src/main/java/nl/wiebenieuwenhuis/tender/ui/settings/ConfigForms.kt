@@ -48,6 +48,11 @@ import androidx.compose.material.icons.outlined.Remove
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.SwapVert
 import androidx.compose.material.icons.outlined.Visibility
+import androidx.compose.material.icons.outlined.VisibilityOff
+import androidx.compose.material.icons.outlined.Apps
+import androidx.compose.material.icons.outlined.SmartDisplay
+import androidx.compose.material.icons.outlined.Schedule
+import androidx.compose.material.icons.outlined.OpenWith
 import androidx.compose.material.icons.outlined.Waves
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -138,6 +143,11 @@ sealed class FieldKind {
     data class Choice(val options: List<Pair<String, String>>) : FieldKind()
     /** Text on one line (a plate format, a language code); left empty, the key is removed. */
     data class Text(val placeholder: String) : FieldKind()
+    /**
+     * A password Frigate keeps to itself: /api/config gives only [GenAI.SAVED_KEY] for a saved one,
+     * so the field starts empty and sends something only when one is typed.
+     */
+    data object Password : FieldKind()
 }
 
 /** A setting in a form, at a dotted path under the section ("retain.default"). */
@@ -168,7 +178,7 @@ object ConfigTopics {
     /** Sections whose global value is every camera's default: a global change goes to all cameras. */
     private val cameraDefaults = setOf("detect", "objects", "motion", "record", "snapshots", "review", "audio", "notifications", "ffmpeg")
     private val cameraSections = setOf("detect", "record", "snapshots", "motion", "objects", "review", "audio", "notifications",
-        "live", "birdseye", "face_recognition", "lpr", "semantic_search", "audio_transcription", "mqtt", "onvif", "zones", "ui")
+        "live", "birdseye", "face_recognition", "lpr", "semantic_search", "audio_transcription", "mqtt", "onvif", "zones", "ui", "timestamp_style")
 
     fun topic(section: String, camera: String?): String? {
         if (camera != null) return if (section in cameraSections) "config/cameras/$camera/$section" else null
@@ -315,6 +325,7 @@ object ServerSections {
         // Paths from the root of the config: GenAI's object descriptions and review summaries.
         GenAI.SECTION -> FormSpec(L(R.string.genai_title), L(R.string.genai_intro)) { config -> GenAI.formGroups(config) }
         "semantic_search", "face_recognition", "lpr", "audio_transcription", "classification" -> EnrichmentSections.spec(section, camera)
+        "birdseye", "live", "timestamp_style", "onvif" -> CameraSections.spec(section, camera)
         else -> FormSpec(Format.prettyName(section)) { _ -> emptyList() }
     }
 
@@ -325,7 +336,7 @@ private fun valueOf(raw: JsonElement?, field: ConfigField): ConfigValue = when (
     FieldKind.Toggle -> ConfigValue.B(raw.bool() ?: field.defaultBool ?: false)
     is FieldKind.Number -> ConfigValue.N(raw.dbl() ?: field.defaultNumber ?: 0.0)
     is FieldKind.Labels -> ConfigValue.Labels((raw.strings() ?: raw.str()?.let { listOf(it) } ?: emptyList()).sorted())
-    is FieldKind.Email, is FieldKind.Prompt -> ConfigValue.Text(raw.str() ?: "")
+    is FieldKind.Email, is FieldKind.Prompt, FieldKind.Password -> ConfigValue.Text(raw.str() ?: "")
     is FieldKind.Choice, is FieldKind.Text -> ConfigValue.Text(raw.str() ?: field.defaultText ?: "")
 }
 
@@ -387,7 +398,10 @@ fun ConfigFormScreen(route: ConfigSectionRoute) {
         val client = conn?.client ?: return
         saving = true; savingRestart = restart
         val node = mutableMapOf<String, Any?>()
-        for (f in changed) values[f.path]?.let { node.setNested(f.path, it.json) }
+        for (f in changed) values[f.path]?.let { v ->
+            // Spaces stay while typing (a time format has them); the ends are trimmed here.
+            node.setNested(f.path, if (f.kind is FieldKind.Text && v is ConfigValue.Text) v.value.trim() else v.json)
+        }
         val data: Map<String, Any?> = when {
             fromRoot -> node
             camera != null -> mapOf("cameras" to mapOf(camera to mapOf(route.section to node)))
@@ -447,7 +461,7 @@ fun ConfigFormScreen(route: ConfigSectionRoute) {
                             Revealed(shown(field)) {
                                 Column {
                                     if (i > 0) RowDivider()
-                                    FieldRow(field, values[field.path], values[field.path] != original[field.path], isAdmin) { values[field.path] = it }
+                                    FieldRow(field, values[field.path], original[field.path], isAdmin) { values[field.path] = it }
                                 }
                             }
                         }
@@ -463,7 +477,8 @@ fun ConfigFormScreen(route: ConfigSectionRoute) {
 }
 
 @Composable
-private fun FieldRow(field: ConfigField, value: ConfigValue?, changed: Boolean, enabled: Boolean, set: (ConfigValue) -> Unit) {
+private fun FieldRow(field: ConfigField, value: ConfigValue?, original: ConfigValue?, enabled: Boolean, set: (ConfigValue) -> Unit) {
+    val changed = value != original
     when (val kind = field.kind) {
         FieldKind.Toggle -> ToggleRow(field.title, (value as? ConfigValue.B)?.value ?: false, { set(ConfigValue.B(it)) },
             enabled = enabled, highlighted = changed)
@@ -535,13 +550,35 @@ private fun FieldRow(field: ConfigField, value: ConfigValue?, changed: Boolean, 
             }
         }
         is FieldKind.Text -> OutlinedTextField(
-            (value as? ConfigValue.Text)?.value ?: "", { set(ConfigValue.Text(it.trim())) },
+            (value as? ConfigValue.Text)?.value ?: "", { set(ConfigValue.Text(it)) },
             Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp),
             enabled = enabled, singleLine = true,
             label = { Text(field.title, color = if (changed) MaterialTheme.colorScheme.primary else androidx.compose.ui.graphics.Color.Unspecified) },
             placeholder = { Text(kind.placeholder) },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii, capitalization = KeyboardCapitalization.None, autoCorrectEnabled = false),
         )
+        FieldKind.Password -> {
+            val saved = original == ConfigValue.Text(GenAI.SAVED_KEY)
+            var shown by remember { mutableStateOf(false) }
+            OutlinedTextField(
+                (value as? ConfigValue.Text)?.value?.takeIf { it != GenAI.SAVED_KEY } ?: "",
+                // Emptied again: the saved one stays.
+                { set(ConfigValue.Text(if (it.isEmpty() && saved) GenAI.SAVED_KEY else it)) },
+                Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp),
+                enabled = enabled, singleLine = true,
+                label = { Text(field.title, color = if (changed) MaterialTheme.colorScheme.primary else androidx.compose.ui.graphics.Color.Unspecified) },
+                placeholder = { if (saved) Text(stringResource(R.string.genai_saved)) },
+                visualTransformation = if (shown) androidx.compose.ui.text.input.VisualTransformation.None
+                    else androidx.compose.ui.text.input.PasswordVisualTransformation(),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, autoCorrectEnabled = false),
+                trailingIcon = {
+                    IconButton(onClick = { shown = !shown }) {
+                        Icon(if (shown) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
+                            contentDescription = stringResource(if (shown) R.string.hide_password else R.string.show_password))
+                    }
+                },
+            )
+        }
     }
 }
 
@@ -707,7 +744,11 @@ fun SectionLinks(serverId: String, camera: String?, config: JsonObject?) {
         Triple(Icons.Outlined.Visibility, "review", R.string.settings_review),
         Triple(Icons.Outlined.Hearing, "audio", R.string.settings_audio_detection),
         Triple(Icons.Outlined.Notifications, "notifications", R.string.settings_notifications),
+        Triple(Icons.Outlined.Apps, "birdseye", R.string.cam_birdseye),
+        Triple(Icons.Outlined.SmartDisplay, "live", R.string.cam_live_playback),
+        Triple(Icons.Outlined.Schedule, "timestamp_style", R.string.cam_timestamp_style),
     )
+    if (camera != null) rows.add(Triple(Icons.Outlined.OpenWith, "onvif", R.string.cam_onvif))
     // A camera's own enrichment settings, while the enrichment is on for the server.
     val server = AppModel.connection(serverId)?.config
     if (camera != null && server != null) {
@@ -717,7 +758,7 @@ fun SectionLinks(serverId: String, camera: String?, config: JsonObject?) {
     }
     for ((icon, section, title) in rows) {
         RowDivider()
-        val value = if (section in setOf("objects", "review", "face_recognition", "lpr", "audio_transcription")) "" else on(section)
+        val value = if (section in setOf("objects", "review", "face_recognition", "lpr", "audio_transcription", "live", "timestamp_style", "onvif")) "" else on(section)
         SettingsRow(icon, stringResource(title), value) { nav.navigate(ConfigSectionRoute(serverId, section, camera)) }
     }
 }

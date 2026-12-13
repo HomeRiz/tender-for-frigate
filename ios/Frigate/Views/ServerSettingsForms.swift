@@ -39,6 +39,9 @@ struct ConfigField: Identifiable {
         case choice(options: [(value: String, title: String)])
         /// Text on one line (a plate format, a language code); left empty, the key is removed.
         case text(placeholder: String)
+        /// A password Frigate keeps to itself: /api/config gives only `GenAI.savedKey` for a saved one,
+        /// so the field starts empty and sends something only when one is typed.
+        case password
     }
     let path: String
     let title: String
@@ -69,7 +72,7 @@ enum ConfigTopics {
     static let cameraDefaults: Set<String> = ["detect", "objects", "motion", "record", "snapshots", "review", "audio", "notifications", "ffmpeg"]
     static let cameraSections: Set<String> = ["detect", "record", "snapshots", "motion", "objects", "review", "audio", "notifications",
                                               "live", "birdseye", "face_recognition", "lpr", "semantic_search", "audio_transcription",
-                                              "mqtt", "onvif", "zones", "ui"]
+                                              "mqtt", "onvif", "zones", "ui", "timestamp_style"]
 
     static func topic(section: String, camera: String?) -> String? {
         if let camera { return cameraSections.contains(section) ? "config/cameras/\(camera)/\(section)" : nil }
@@ -273,10 +276,25 @@ struct ConfigFormView: View {
             HStack {
                 Text(field.title).font(.system(size: 15)).foregroundStyle(isChanged ? Theme.accent : Theme.text)
                 Spacer(minLength: 8)
+                // Spaces stay while typing (a time format has them); the ends are trimmed when saving.
                 TextField(placeholder, text: Binding(get: { if case .text(let t) = values[field.path] { return t }; return "" },
-                                                     set: { values[field.path] = .text($0.trimmingCharacters(in: .whitespaces)) }))
+                                                     set: { values[field.path] = .text($0) }))
                     .multilineTextAlignment(.trailing)
                     .textInputAutocapitalization(.never).autocorrectionDisabled()
+                    .font(.system(size: 15))
+                    .disabled(!isAdmin)
+            }
+            .padding(.horizontal, 14).padding(.vertical, 12)
+        case .password:
+            let saved = original[field.path] == .text(GenAI.savedKey)
+            HStack {
+                Text(field.title).font(.system(size: 15)).foregroundStyle(isChanged ? Theme.accent : Theme.text)
+                Spacer(minLength: 8)
+                RevealableField(text: Binding(get: { if case .text(let t) = values[field.path], t != GenAI.savedKey { return t }; return "" },
+                                              // Emptied again: the saved one stays.
+                                              set: { values[field.path] = .text($0.isEmpty && saved ? GenAI.savedKey : $0) }),
+                                prompt: Text(saved ? L("Saved") : ""))
+                    .multilineTextAlignment(.trailing)
                     .font(.system(size: 15))
                     .disabled(!isAdmin)
             }
@@ -314,7 +332,7 @@ struct ConfigFormView: View {
         case .toggle: return .bool((raw as? Bool) ?? field.defaultBool ?? false)
         case .number: return .number((raw as? NSNumber)?.doubleValue ?? field.defaultNumber ?? 0)
         case .labels: return .list(((raw as? [String]) ?? (raw as? String).map { [$0] } ?? []).sorted())
-        case .email, .prompt: return .text((raw as? String) ?? "")
+        case .email, .prompt, .password: return .text((raw as? String) ?? "")
         case .choice, .text: return .text((raw as? String) ?? field.defaultText ?? "")
         }
     }
@@ -339,7 +357,14 @@ struct ConfigFormView: View {
         saving = true
         defer { saving = false }
         var node: [String: Any] = [:]
-        for field in changed { if let v = values[field.path] { node.setNested(field.path, v.json) } }
+        for field in changed {
+            guard let v = values[field.path] else { continue }
+            if case .text(let t) = v, case .text = field.kind {
+                node.setNested(field.path, t.trimmingCharacters(in: .whitespaces))
+            } else {
+                node.setNested(field.path, v.json)
+            }
+        }
         let data: [String: Any] = section.isEmpty ? node : camera.map { ["cameras": [$0: [section: node]]] } ?? [section: node]
         do {
             try await client.setConfig(data, requiresRestart: needsRestart,

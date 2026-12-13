@@ -988,6 +988,12 @@ struct SectionLinks: View {
         row("eye", L("Review"), nil) { ServerSections.review(serverID: serverID, camera: camera) }
         row("ear", L("Audio detection"), on("audio")) { ServerSections.audio(serverID: serverID, camera: camera) }
         row("bell", L("Notifications"), on("notifications")) { ServerSections.notifications(serverID: serverID, camera: camera) }
+        row("square.grid.3x3", L("Birdseye"), on("birdseye")) { CameraSections.birdseye(serverID: serverID, camera: camera) }
+        row("play.rectangle", L("Live playback"), nil) { CameraSections.live(serverID: serverID, camera: camera) }
+        row("clock", L("Timestamp style"), nil) { CameraSections.timestamp(serverID: serverID, camera: camera) }
+        if let camera {
+            row("arrow.up.and.down.and.arrow.left.and.right", "ONVIF", nil) { CameraSections.onvif(serverID: serverID, camera: camera) }
+        }
         // A camera's own enrichment settings, while the enrichment is on for the server.
         if let camera, let server = model.connection(for: serverID)?.config {
             if server.faceRecognition {
