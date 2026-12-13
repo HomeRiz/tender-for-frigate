@@ -351,7 +351,9 @@ private fun Filters(vm: ReviewModel, onPickDay: () -> Unit, modifier: Modifier, 
                 HorizontalDivider()
                 for (conn in scopeOnline) {
                     CheckItem(conn.server.name, conn.id in vm.serverFilter) {
-                        vm.serverFilter = if (conn.id in vm.serverFilter) vm.serverFilter - conn.id else vm.serverFilter + conn.id
+                        val picked = if (conn.id in vm.serverFilter) vm.serverFilter - conn.id else vm.serverFilter + conn.id
+                        // Every server picked is the same as all of them.
+                        vm.serverFilter = if (picked.size == scopeOnline.size) emptySet() else picked
                     }
                 }
             }

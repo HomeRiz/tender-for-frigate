@@ -346,7 +346,11 @@ private fun FilterRow(vm: ExploreViewModel, canSearchText: Boolean) {
                 OptionItem(stringResource(R.string.all_servers), vm.filter.servers.isEmpty()) { vm.filter = vm.filter.copy(servers = emptySet()); close() }
                 HorizontalDivider()
                 for (conn in scopeOnline) {
-                    OptionItem(conn.server.name, conn.id in vm.filter.servers) { vm.filter = vm.filter.copy(servers = vm.filter.servers.toggled(conn.id)) }
+                    OptionItem(conn.server.name, conn.id in vm.filter.servers) {
+                        val picked = vm.filter.servers.toggled(conn.id)
+                        // Every server picked is the same as all of them.
+                        vm.filter = vm.filter.copy(servers = if (picked.size == scopeOnline.size) emptySet() else picked)
+                    }
                 }
             }
         }

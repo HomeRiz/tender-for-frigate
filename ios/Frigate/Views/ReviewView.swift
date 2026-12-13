@@ -251,6 +251,8 @@ struct ReviewView: View {
                             let id = conn.server.id
                             MenuCheck(conn.server.name, isOn: serverFilter.contains(id)) {
                                 if serverFilter.contains(id) { serverFilter.remove(id) } else { serverFilter.insert(id) }
+                                // Every server picked is the same as all of them.
+                                if serverFilter.count == scopeOnline.count { serverFilter = [] }
                             }
                         }
                     } label: {

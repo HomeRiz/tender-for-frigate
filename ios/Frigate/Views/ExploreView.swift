@@ -331,6 +331,8 @@ struct ExploreView: View {
                             let id = conn.server.id
                             option(conn.server.name, filter.servers.contains(id)) {
                                 if filter.servers.contains(id) { filter.servers.remove(id) } else { filter.servers.insert(id) }
+                                // Every server picked is the same as all of them.
+                                if filter.servers.count == scopeOnline.count { filter.servers = [] }
                             }
                         }
                     } label: {
