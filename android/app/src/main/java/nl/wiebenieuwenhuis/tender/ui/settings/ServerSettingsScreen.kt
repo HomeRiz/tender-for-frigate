@@ -108,6 +108,8 @@ fun NavGraphBuilder.settingsDestinations() {
     composable<ZonesMasksRoute> { ZonesMasksScreen(it.toRoute()) }
     composable<MqttRoute> { MqttScreen(it.toRoute()) }
     composable<CameraOrderRoute> { CameraOrderScreen(it.toRoute()) }
+    composable<KnownPlatesRoute> { KnownPlatesScreen(it.toRoute()) }
+    composable<ReplaceRulesRoute> { ReplaceRulesScreen(it.toRoute()) }
     composable<SystemStatusRoute> { SystemStatusScreen(it.toRoute()) }
     composable<TelemetryRoute> { TelemetryScreen(it.toRoute()) }
     composable<TelemetryReportRoute> { TelemetryReportScreen(it.toRoute()) }

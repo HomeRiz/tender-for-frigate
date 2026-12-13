@@ -72,7 +72,8 @@ enum EnrichmentSections {
 
     static func plates(serverID: UUID, camera: String?) -> ConfigFormView {
         ConfigFormView(serverID: serverID, section: "lpr", camera: camera, title: L("License plate recognition"),
-                       intro: camera == nil ? L("Frigate reads the plates of cars it tracks and names known plates.") : nil) { _ in
+                       intro: camera == nil ? L("Frigate reads the plates of cars it tracks and names known plates.") : nil,
+                       extra: camera == nil ? AnyView(PlateListsCard(serverID: serverID)) : nil) { _ in
             let enabled = ConfigField(path: "enabled", title: L("License plate recognition"), kind: .toggle)
             let minArea = ConfigField(path: "min_area", title: L("Minimum plate area"), kind: .number(unit: "px", step: 100, min: 0, max: 100_000),
                                       defaultNumber: 1000)

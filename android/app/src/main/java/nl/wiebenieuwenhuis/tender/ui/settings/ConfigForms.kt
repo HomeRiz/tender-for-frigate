@@ -470,6 +470,7 @@ fun ConfigFormScreen(route: ConfigSectionRoute) {
                 }
                 if (route.section == "ui" && camera != null) CameraPlaceCard(route.serverId, camera)
                 if (route.section == "semantic_search" && camera == null) ReindexCard(route.serverId)
+                if (route.section == "lpr" && camera == null) PlateListsCard(route.serverId)
             }
         }
     }
