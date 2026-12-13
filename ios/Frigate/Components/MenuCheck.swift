@@ -20,10 +20,13 @@ struct MenuCheck: View {
 
     var body: some View {
         #if targetEnvironment(macCatalyst)
+        // The app's RowSwitchStyle (set for the whole app) draws a dimmed row plus an empty
+        // row with the checkmark in a Mac menu; a menu needs the system style.
         Toggle(isOn: Binding(get: { isOn }, set: { _ in action() })) {
             Text(title)
             if let subtitle { Text(subtitle) }
         }
+        .toggleStyle(.automatic)
         #else
         Button(action: action) {
             Text(title)
