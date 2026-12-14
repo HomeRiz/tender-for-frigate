@@ -268,7 +268,9 @@ struct CameraView: View {
                                     // Exactly the picture's size: as wide as fits, never so tall
                                     // that today's row drops out of the window. Full screen: the
                                     // whole window, so a zoomed picture can fill it.
-                                    .frame(width: filling ? geo.size.width : videoHeight(geo.size, camera) * videoAspect(camera),
+                                    // An upright camera (a hallway view, a doorbell): the full width,
+                                    // black bars beside the picture, so the controls over it fit.
+                                    .frame(width: filling ? geo.size.width : isUpright(camera) ? geo.size.width - 32 : videoHeight(geo.size, camera) * videoAspect(camera),
                                            height: filling ? geo.size.height : videoHeight(geo.size, camera))
                                     .frame(maxWidth: .infinity)
                                 if !filling {
@@ -415,8 +417,11 @@ struct CameraView: View {
                 PanoramaPosition(viewport: panoramaViewport).padding(.bottom, 8)
             }
         }
-        // Wide: the video fits the height too, so its overlays must hug the picture.
-        .frame(maxWidth: isWide ? nil : .infinity)
+        // Wide: the video fits the height too, so its overlays must hug the picture. An upright
+        // camera has black bars beside the picture instead, as a wide one has above and below on
+        // a phone: its overlays then have the full width.
+        .frame(maxWidth: isWide && !isUpright(camera) ? nil : .infinity)
+        .background(Color.black)
         // Time top left, like the playback screens.
         .overlay(alignment: .topLeading) {
             if cameraOn {
@@ -764,6 +769,9 @@ struct CameraView: View {
     private func videoAspect(_ camera: CameraConfig) -> CGFloat {
         player.videoSize.width > 0 ? player.videoSize.width / player.videoSize.height : camera.aspectRatio
     }
+
+    /// A picture taller than wide: a hallway view, a doorbell.
+    private func isUpright(_ camera: CameraConfig) -> Bool { videoAspect(camera) < 1 }
 
     /// A panoramic camera on a phone held upright: a 16:9 box, filled and panned. Wide screens
     /// (iPad, Mac, an open iPhone Duo) have room for the whole picture.

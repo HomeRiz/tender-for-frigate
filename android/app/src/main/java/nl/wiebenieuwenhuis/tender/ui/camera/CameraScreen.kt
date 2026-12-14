@@ -718,8 +718,11 @@ fun CameraScreen(route: CameraRoute) {
             BoxWithConstraints(Modifier.padding(pad).fillMaxSize().padding(horizontal = 16.dp)) {
                 val stripHeight = 196.dp
                 val videoHeight = min(maxWidth / aspect, maxHeight - stripHeight).coerceAtLeast(160.dp)
+                // An upright camera (a hallway view, a doorbell): the full width, black bars beside
+                // the picture, so the buttons and chips over it have room.
+                val videoWidth = if (aspect < 1f) maxWidth else videoHeight * aspect
                 Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Box(Modifier.height(videoHeight).width(videoHeight * aspect).clip(RoundedCornerShape(12.dp))) {
+                    Box(Modifier.height(videoHeight).width(videoWidth).clip(RoundedCornerShape(12.dp))) {
                         playerContent(Modifier.fillMaxSize(), true, false) { overlayVisible = !overlayVisible; if (overlayVisible) keepOverlay() }
                         androidx.compose.animation.AnimatedVisibility(overlayVisible || player.talking, Modifier.align(Alignment.BottomCenter), enter = fadeIn(), exit = fadeOut()) {
                             Row(Modifier.padding(16.dp).alpha(if (cameraOn) 1f else 0.4f), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -758,9 +761,9 @@ fun CameraScreen(route: CameraRoute) {
                 val boxAspect = if (panorama) Panorama.BOX_ASPECT else aspect
                 // An upright camera (a hallway view, a doorbell) on a short screen, such as a
                 // foldable's cover screen: never so tall that the controls and the Today header
-                // drop off the screen. It is then narrower than the screen, the picture whole.
+                // drop off the screen. The picture is then whole, with black bars beside it.
                 val videoHeight = min(screenWidth / boxAspect, screenHeight - phoneControlsHeight).coerceAtLeast(160.dp)
-                playerContent(Modifier.height(videoHeight).width(min(screenWidth, videoHeight * boxAspect)), true, panorama) {}
+                playerContent(Modifier.height(videoHeight).fillMaxWidth(), true, panorama) {}
                 Row(Modifier.fillMaxWidth().padding(top = 12.dp).alpha(if (cameraOn) 1f else 0.35f), horizontalArrangement = Arrangement.SpaceEvenly) {
                     ControlButton(if (player.muted) Icons.AutoMirrored.Filled.VolumeOff else Icons.AutoMirrored.Filled.VolumeUp,
                         stringResource(R.string.audio), active = !player.muted, enabled = cameraOn && audioEnabled) { toggleSound() }
