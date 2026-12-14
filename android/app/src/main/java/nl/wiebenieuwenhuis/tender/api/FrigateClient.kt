@@ -222,6 +222,8 @@ class FrigateClient(val baseUrl: HttpUrl, private val base: OkHttpClient? = null
     suspend fun markViewed(ids: List<String>) {
         if (ids.isEmpty()) return
         post("api/reviews/viewed", mapOf("ids" to ids, "reviewed" to true))
+        // The widgets count what is left to review.
+        nl.wiebenieuwenhuis.tender.widgets.WidgetData.reviewsChanged(nl.wiebenieuwenhuis.tender.TenderApplication.context)
     }
 
     suspend fun deleteReviews(ids: List<String>) { post("api/reviews/delete", mapOf("ids" to ids)) }

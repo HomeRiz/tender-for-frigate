@@ -20,9 +20,9 @@ import java.util.Locale
  *   frigate://add?url=http://host:8971&name=Home      add a server
  *   frigate://live | review | explore | chat | settings
  *   frigate://review?view=motion
- *   frigate://camera/<camera>[?server=<name>]
+ *   frigate://camera/<camera>[?server=<name or id>]
  *   frigate://playback/<camera>[?day=yyyy-MM-dd&review=<id>&view=timeline]
- *   frigate://event/<review id>[?server=<name>]
+ *   frigate://event/<review id>[?server=<name or id>]
  */
 object DeepLinks {
     /** A section at its start: a link does not land on what the section showed last. */
@@ -44,7 +44,8 @@ object DeepLinks {
         if (uri.scheme != "frigate") return
         val arg = uri.pathSegments.firstOrNull()
         val conn: ServerConnection? = uri.getQueryParameter("server")?.let { name ->
-            AppModel.orderedConnections.firstOrNull { it.server.name.equals(name, ignoreCase = true) }
+            // The widgets name the server by its id, which stays when it is renamed.
+            AppModel.connection(name) ?: AppModel.orderedConnections.firstOrNull { it.server.name.equals(name, ignoreCase = true) }
         } ?: (AppModel.scopeSelection as? Scope.Server)?.let { AppModel.connection(it.id) } ?: AppModel.orderedConnections.firstOrNull()
 
         when (uri.host) {

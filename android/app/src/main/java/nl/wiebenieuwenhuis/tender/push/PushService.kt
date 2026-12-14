@@ -78,6 +78,8 @@ class PushService : FirebaseMessagingService() {
         val tag = if (isReview) NotificationActions.reviewTag(sub.serverId, reviewId!!) else Random.nextInt().toString()
         // "Mark reviewed" as on Frigate's own notifications, and for admins its camera menu's pause.
         val actions = if (isReview) NotificationActions.actions(this, sub, camera, reviewId!!) else emptyList()
+        // The widgets show the latest alert and the counts to review.
+        if (isReview) nl.wiebenieuwenhuis.tender.widgets.WidgetData.reviewsChanged(this)
         show(this, title, text, sub.serverName.takeIf { manyServers }, picture, link, tag = tag,
             group = sub.serverId + (camera?.let { "/$it" } ?: ""), actions = actions)
     }

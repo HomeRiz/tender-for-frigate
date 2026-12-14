@@ -130,5 +130,6 @@ dependencies {
     implementation(libs.firebase.messaging)
     implementation(libs.androidx.fragment)
     implementation(libs.androidx.biometric)
+    implementation(libs.androidx.glance.appwidget)
     testImplementation(libs.junit)
 }

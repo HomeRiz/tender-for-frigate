@@ -16,6 +16,7 @@ securityCrypto = "1.1.0"
 firebaseBom = "35.2.0"
 fragment = "1.8.9"
 biometric = "1.1.0"
+glance = "1.2.0-rc01"
 junit = "4.13.2"
 
 [libraries]
@@ -49,6 +50,7 @@ firebase-messaging = { module = "com.google.firebase:firebase-messaging" }
 # Firebase brings Fragment 1.1.0, too old for the activity result API (lint stops the release build).
 androidx-fragment = { module = "androidx.fragment:fragment-ktx", version.ref = "fragment" }
 androidx-biometric = { module = "androidx.biometric:biometric", version.ref = "biometric" }
+androidx-glance-appwidget = { module = "androidx.glance:glance-appwidget", version.ref = "glance" }
 junit = { module = "junit:junit", version.ref = "junit" }
 
 [plugins]
