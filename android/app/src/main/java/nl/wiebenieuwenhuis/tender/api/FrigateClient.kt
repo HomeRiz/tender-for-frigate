@@ -522,6 +522,9 @@ class FrigateClient(val baseUrl: HttpUrl, private val base: OkHttpClient? = null
     /** Cases for exports came with Frigate 0.18. */
     val servesCases: Boolean get() = Format.versionAtLeast(version, 0, 18)
 
+    /** Motion search (a region of a camera's picture over a time range) came with Frigate 0.18. */
+    val servesMotionSearch: Boolean get() = Format.versionAtLeast(version, 0, 18)
+
     /** Notices, telemetry and on-demand review descriptions came with Frigate 0.19. */
     val serves019: Boolean get() = Format.versionAtLeast(version, 0, 19)
 

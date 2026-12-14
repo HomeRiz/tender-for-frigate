@@ -88,6 +88,9 @@ import java.util.concurrent.ConcurrentHashMap
 /** Adding a camera (admin), as Frigate 0.17's camera wizard. */
 @Serializable data class CameraWizardRoute(val serverId: String)
 
+/** Frigate's Motion Search on one camera, with the range to start from (epoch seconds). */
+@Serializable data class MotionSearchRoute(val serverId: String, val camera: String, val start: Double, val end: Double)
+
 /**
  * Zones and masks of a camera, drawn on its picture (admin). `kind`: "zone", "motion_mask" or
  * "object_mask"; `zone`: the name of the zone or mask to edit (null: a new one); `label`: for an

@@ -21,6 +21,16 @@ import java.util.Date
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import nl.wiebenieuwenhuis.tender.ui.MotionSearchRoute
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -230,6 +240,14 @@ fun MotionReviewPane(
                     val preview = previews[cam.id]
                     val active by remember(cam.id) { derivedStateOf { hasMotion(cam.id, wallTime) } }
                     val shape = RoundedCornerShape(12.dp)
+                    // As the web UI's camera options: Motion Search on this camera over the range shown.
+                    val canSearch = cam.conn.client?.servesMotionSearch == true
+                    var menu by remember(cam.id) { mutableStateOf(false) }
+                    val openSearch = {
+                        menu = false
+                        playing = false
+                        nav.navigate(MotionSearchRoute(cam.conn.id, cam.camera.name, rangeStart, rangeEnd))
+                    }
                     Box(
                         Modifier
                             .fillMaxWidth()
@@ -237,7 +255,7 @@ fun MotionReviewPane(
                             .clip(shape)
                             .background(Color.Black)
                             .border(if (active) 3.dp else 1.dp, if (active) Palette.status.motion else MaterialTheme.colorScheme.outlineVariant, shape)
-                            .clickable {
+                            .combinedClickable(onLongClick = if (canSearch) ({ menu = true }) else null) {
                                 val t = wallTime
                                 playing = false
                                 val day = Calendar.getInstance().apply {
@@ -261,6 +279,20 @@ fun MotionReviewPane(
                             if (connections.size > 1) ServerBadge(cam.conn.server, size = 18.dp)
                             Text(cam.camera.displayName, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1,
                                 overflow = TextOverflow.Ellipsis)
+                        }
+                        if (canSearch) Box(Modifier.align(Alignment.BottomEnd)) {
+                            IconButton(onClick = { menu = true }, Modifier.size(44.dp)) {
+                                Box(Modifier.size(30.dp).background(Color.Black.copy(alpha = 0.55f), CircleShape), contentAlignment = Alignment.Center) {
+                                    Icon(Icons.Filled.MoreVert, stringResource(R.string.motion_search_camera_options), Modifier.size(18.dp), tint = Color.White)
+                                }
+                            }
+                            DropdownMenu(menu, { menu = false }) {
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(R.string.motion_search)) },
+                                    leadingIcon = { Icon(Icons.Filled.Search, null) },
+                                    onClick = openSearch,
+                                )
+                            }
                         }
                     }
                 }

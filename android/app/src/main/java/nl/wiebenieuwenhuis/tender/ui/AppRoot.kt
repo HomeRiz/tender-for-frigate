@@ -99,6 +99,7 @@ import nl.wiebenieuwenhuis.tender.ui.more.MoreScreen
 import nl.wiebenieuwenhuis.tender.ui.playback.PlaybackScreen
 import nl.wiebenieuwenhuis.tender.ui.playback.playbackDestinations
 import nl.wiebenieuwenhuis.tender.ui.review.EventDetailScreen
+import nl.wiebenieuwenhuis.tender.ui.review.MotionSearchScreen
 import nl.wiebenieuwenhuis.tender.ui.review.ReviewScreen
 import nl.wiebenieuwenhuis.tender.ui.review.reviewDestinations
 import nl.wiebenieuwenhuis.tender.ui.servers.ConnectScreen
@@ -244,6 +245,7 @@ fun AppRoot(activity: MainActivity) {
                 composable<CameraStreamsRoute> { CameraStreamsScreen(it.toRoute()) }
                 composable<CameraWizardRoute> { CameraWizardScreen(it.toRoute()) }
                 composable<ZoneEditorRoute> { ZoneEditorScreen(it.toRoute()) }
+                composable<MotionSearchRoute> { MotionSearchScreen(it.toRoute()) }
                 composable<WebInterfaceRoute> { WebInterfaceScreen(it.toRoute()) }
 
                 reviewDestinations()

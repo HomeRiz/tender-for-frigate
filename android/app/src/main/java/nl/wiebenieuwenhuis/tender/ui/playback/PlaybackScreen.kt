@@ -146,6 +146,8 @@ import nl.wiebenieuwenhuis.tender.api.toDate
 import nl.wiebenieuwenhuis.tender.app.AppModel
 import nl.wiebenieuwenhuis.tender.ui.AppChrome
 import nl.wiebenieuwenhuis.tender.ui.CameraRoute
+import nl.wiebenieuwenhuis.tender.ui.MotionSearchRoute
+import androidx.compose.material.icons.outlined.Search
 import nl.wiebenieuwenhuis.tender.ui.LiveTab
 import nl.wiebenieuwenhuis.tender.ui.LocalNav
 import nl.wiebenieuwenhuis.tender.ui.PlaybackRoute
@@ -286,6 +288,10 @@ fun PlaybackScreen(route: PlaybackRoute) {
                     ClipExporter.exportName(state.camera, state.cameraConfig?.displayName, a, r?.labels?.firstOrNull()), cams)
             }
         },
+        // As the web UI's recording view: Motion Search on this camera over the day shown.
+        motionSearch = if (!Tv.isTv && state.client?.servesMotionSearch == true) ({
+            nav.navigate(MotionSearchRoute(route.serverId, state.camera, state.dayStart, minOf(state.dayEnd, nowSeconds())))
+        }) else null,
         delete = { deleting = it },
         openLive = {
             selectTab(nav, LiveTab)
@@ -373,6 +379,8 @@ internal class PlaybackActions(
     /** The recording's frame at a moment, to the gallery. */
     val savePicture: (Double) -> Unit,
     val exportSpan: () -> Unit,
+    /** Frigate's Motion Search, when the server has it. */
+    val motionSearch: (() -> Unit)?,
     val delete: (ReviewItem) -> Unit,
     val openLive: () -> Unit,
     val pickDay: () -> Unit,
@@ -766,6 +774,10 @@ private fun SaveMenu(state: PlaybackState, exporter: ClipExporter, actions: Play
             }
             DropdownMenuItem(text = { Text(stringResource(R.string.playback_export_ellipsis)) }, leadingIcon = { Icon(Icons.Outlined.VideoLibrary, null) },
                 onClick = { close(); actions.exportSpan() })
+            actions.motionSearch?.let { search ->
+                DropdownMenuItem(text = { Text(stringResource(R.string.motion_search)) }, leadingIcon = { Icon(Icons.Outlined.Search, null) },
+                    onClick = { close(); search() })
+            }
             review?.let { r ->
                 val end = (r.endTime ?: nowSeconds()) + 3
                 HorizontalDivider()
