@@ -275,6 +275,7 @@ final class FrigateClient: @unchecked Sendable {
     func markViewed(_ ids: [String]) async throws {
         guard !ids.isEmpty else { return }
         try await post("api/reviews/viewed", json: ["ids": ids, "reviewed": true])
+        await WidgetSync.reviewsChanged()
     }
 
     // MARK: Exports

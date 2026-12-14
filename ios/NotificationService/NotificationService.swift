@@ -3,6 +3,7 @@ import Security
 import UIKit
 import UniformTypeIdentifiers
 import UserNotifications
+import WidgetKit
 
 /// Decrypts a Frigate notification that came through the Tender relay, writes its text in the
 /// user's language from the review, groups it per camera, replaces an earlier notification of the
@@ -66,9 +67,10 @@ final class NotificationService: UNNotificationServiceExtension {
         content.userInfo = userInfo
 
         task = Task { [weak self] in
-            let session = Self.session(sub)
-            defer { session.finishTasksAndInvalidate() }
+            let session = ServerSession(sub)
             if isReview, let reviewID {
+                // The widgets show the latest alert and the counts to review.
+                WidgetCenter.shared.reloadAllTimelines()
                 await Self.replaceEarlier(content)
                 if let review = await Self.review(reviewID, sub: sub, session: session) {
                     Self.describe(review, sub: sub, into: content)
@@ -143,94 +145,18 @@ final class NotificationService: UNNotificationServiceExtension {
 
     // MARK: Frigate
 
-    private static func session(_ sub: PushShared.Subscription) -> URLSession {
-        let config = URLSessionConfiguration.ephemeral
-        config.timeoutIntervalForRequest = 5
-        var headers = sub.headers ?? [:]
-        // Frigate's sign-in, next to a proxy's sign-in cookies from the app.
-        if let token = sub.authToken { headers["Cookie"] = [headers["Cookie"], "frigate_token=\(token)"].compactMap { $0 }.joined(separator: "; ") }
-        if !headers.isEmpty { config.httpAdditionalHeaders = headers }
-        return URLSession(configuration: config, delegate: TLSDelegate(sub), delegateQueue: nil)
-    }
-
-    /// From the first of the server's addresses that answers.
-    private static func fetch(_ path: String, sub: PushShared.Subscription, session: URLSession) async -> Data? {
-        for base in sub.urls {
-            guard !Task.isCancelled, var url = URL(string: base) else { continue }
-            url.append(path: path.hasPrefix("/") ? String(path.dropFirst()) : path)
-            if let (data, response) = try? await session.data(from: url), (response as? HTTPURLResponse)?.statusCode == 200 {
-                return data
-            }
-        }
-        return nil
-    }
-
-    private static func review(_ id: String, sub: PushShared.Subscription, session: URLSession) async -> [String: Any]? {
-        guard let data = await fetch("api/review/\(id)", sub: sub, session: session) else { return nil }
+    private static func review(_ id: String, sub: PushShared.Subscription, session: ServerSession) async -> [String: Any]? {
+        guard let data = try? await session.data("api/review/\(id)") else { return nil }
         return try? JSONSerialization.jsonObject(with: data) as? [String: Any]
     }
 
     /// As JPEG: notifications show no WebP.
-    private static func thumbnail(path: String, sub: PushShared.Subscription, session: URLSession) async -> UNNotificationAttachment? {
-        guard let data = await fetch(path, sub: sub, session: session),
+    private static func thumbnail(path: String, sub: PushShared.Subscription, session: ServerSession) async -> UNNotificationAttachment? {
+        guard let data = try? await session.data(path),
               let jpeg = UIImage(data: data)?.jpegData(compressionQuality: 0.85) else { return nil }
         let file = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".jpg")
         guard (try? jpeg.write(to: file)) != nil else { return nil }
         return try? UNNotificationAttachment(identifier: "thumbnail", url: file,
                                              options: [UNNotificationAttachmentOptionsTypeHintKey: UTType.jpeg.identifier])
-    }
-}
-
-/// Answers the TLS challenges the app answers for this server: its client certificate for a proxy
-/// that asks for one (the app's `ClientCertificate`), and a server certificate the user trusted in
-/// the app, such as the one Frigate makes itself for port 8971 (`ServerTrust`). Only for the
-/// server's own addresses; everything else gets the system's handling.
-private final class TLSDelegate: NSObject, URLSessionDelegate, @unchecked Sendable {
-    private let sub: PushShared.Subscription
-    private let hosts: Set<String>
-    /// Read once, on the session's serial delegate queue.
-    private lazy var identity: SecIdentity? = Self.importIdentity(sub)
-
-    init(_ sub: PushShared.Subscription) {
-        self.sub = sub
-        hosts = Set(sub.urls.compactMap { URL(string: $0)?.host?.lowercased() })
-    }
-
-    func urlSession(_ session: URLSession, didReceive challenge: URLAuthenticationChallenge,
-                    completionHandler: @escaping (URLSession.AuthChallengeDisposition, URLCredential?) -> Void) {
-        let space = challenge.protectionSpace
-        guard hosts.contains(space.host.lowercased()) else { return completionHandler(.performDefaultHandling, nil) }
-        switch space.authenticationMethod {
-        case NSURLAuthenticationMethodClientCertificate:
-            guard let identity else { return completionHandler(.performDefaultHandling, nil) }
-            completionHandler(.useCredential, URLCredential(identity: identity, certificates: nil, persistence: .forSession))
-        case NSURLAuthenticationMethodServerTrust:
-            if let trust = space.serverTrust, trusts(trust) {
-                completionHandler(.useCredential, URLCredential(trust: trust))
-            } else {
-                completionHandler(.performDefaultHandling, nil)
-            }
-        default:
-            completionHandler(.performDefaultHandling, nil)
-        }
-    }
-
-    /// A certificate the system does not trust, but whose fingerprint the user trusted in the app.
-    private func trusts(_ trust: SecTrust) -> Bool {
-        guard let trusted = sub.trustedCertificates, !trusted.isEmpty,
-              !SecTrustEvaluateWithError(trust, nil),
-              let leaf = (SecTrustCopyCertificateChain(trust) as? [SecCertificate])?.first else { return false }
-        let fingerprint = SHA256.hash(data: SecCertificateCopyData(leaf) as Data).map { String(format: "%02x", $0) }.joined()
-        return trusted.contains(fingerprint)
-    }
-
-    private static func importIdentity(_ sub: PushShared.Subscription) -> SecIdentity? {
-        guard let p12 = sub.clientCertificate else { return nil }
-        var options: [String: Any] = [kSecImportExportPassphrase as String: sub.clientCertificatePassword ?? ""]
-        if #available(iOS 18.0, macCatalyst 18.0, *) { options[kSecImportToMemoryOnly as String] = true }
-        var items: CFArray?
-        guard SecPKCS12Import(p12 as CFData, options as CFDictionary, &items) == errSecSuccess,
-              let ref = (items as? [[String: Any]])?.first?[kSecImportItemIdentity as String] else { return nil }
-        return (ref as! SecIdentity)
     }
 }
