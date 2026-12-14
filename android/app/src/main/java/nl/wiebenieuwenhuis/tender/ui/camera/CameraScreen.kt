@@ -749,10 +749,18 @@ fun CameraScreen(route: CameraRoute) {
     } else {
         // Phone upright: video, controls and the Today header stay put; only the events scroll.
         ScreenScaffold(camera.displayName, subtitle = subtitle, actions = { MoreMenu() }) { pad ->
-            Column(Modifier.padding(pad).fillMaxSize()) {
+            BoxWithConstraints(Modifier.padding(pad).fillMaxSize()) {
+            val screenWidth = maxWidth
+            val screenHeight = maxHeight
+            Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
                 // A panoramic camera: a 16:9 box, filled and panned, instead of a thin strip.
                 val panorama = Panorama.isPanoramic(aspect)
-                playerContent(Modifier.fillMaxWidth().aspectRatio(if (panorama) Panorama.BOX_ASPECT else aspect), true, panorama) {}
+                val boxAspect = if (panorama) Panorama.BOX_ASPECT else aspect
+                // An upright camera (a hallway view, a doorbell) on a short screen, such as a
+                // foldable's cover screen: never so tall that the controls and the Today header
+                // drop off the screen. It is then narrower than the screen, the picture whole.
+                val videoHeight = min(screenWidth / boxAspect, screenHeight - phoneControlsHeight).coerceAtLeast(160.dp)
+                playerContent(Modifier.height(videoHeight).width(min(screenWidth, videoHeight * boxAspect)), true, panorama) {}
                 Row(Modifier.fillMaxWidth().padding(top = 12.dp).alpha(if (cameraOn) 1f else 0.35f), horizontalArrangement = Arrangement.SpaceEvenly) {
                     ControlButton(if (player.muted) Icons.AutoMirrored.Filled.VolumeOff else Icons.AutoMirrored.Filled.VolumeUp,
                         stringResource(R.string.audio), active = !player.muted, enabled = cameraOn && audioEnabled) { toggleSound() }
@@ -784,6 +792,7 @@ fun CameraScreen(route: CameraRoute) {
                     }
                 }
             }
+            }
         }
     }
 
@@ -810,6 +819,9 @@ fun CameraScreen(route: CameraRoute) {
         }
     }
 }
+
+/** Room under the video on a phone held upright: the controls (80 dp) and the Today header (64 dp), and a little of the events. */
+private val phoneControlsHeight = 168.dp
 
 /** Hides or shows the status and navigation bars (full-screen video). */
 private fun setSystemBars(hidden: Boolean) {
