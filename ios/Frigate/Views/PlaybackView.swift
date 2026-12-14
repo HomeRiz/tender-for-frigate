@@ -533,6 +533,13 @@ struct PlaybackView: View {
     private func saveMenuContent(_ menuReview: ReviewItem?) -> some View {
         Menu {
             Button { exportSpan() } label: { Label("Export…", systemImage: "film.stack") }
+            // As the Actions menu in Frigate's recording view.
+            if client?.servesMotionSearch == true {
+                Button {
+                    model.push(MotionSearchRoute(serverID: route.serverID, camera: camera, start: dayStart,
+                                                 end: min(dayEnd, Date().timeIntervalSince1970)))
+                } label: { Label("Motion Search", systemImage: "magnifyingglass") }
+            }
             if let r = menuReview {
                 Section("\(r.labels.first.map(FrigateFormat.labelName)?.capitalizedFirst ?? L("Event")) at \(FrigateFormat.time(r.start, seconds: true))") {
                     Button { save(r.startTime - 3, (r.endTime ?? Date().timeIntervalSince1970) + 3) } label: {

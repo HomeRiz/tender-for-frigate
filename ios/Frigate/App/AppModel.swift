@@ -700,6 +700,19 @@ final class AppModel {
     var renamedCases: [String: String] = [:]
     /// The phone's More tab (exports, chat, settings).
     var morePath = NavigationPath()
+    /// Opens a screen on the stack of the section in front, from a menu where a NavigationLink
+    /// does not work.
+    func push<R: Hashable>(_ route: R) {
+        switch tab {
+        case .live: livePath.append(route)
+        case .review: reviewPath.append(route)
+        case .explore: explorePath.append(route)
+        case .exports: exportsPath.append(route)
+        case .classification: classificationPath.append(route)
+        case .faces: facesPath.append(route)
+        case .chat, .settings, .more: morePath.append(route)
+        }
+    }
     /// Screens pushed on all stacks together: more than when a screen appeared means one was
     /// opened on top of it.
     var navigationDepth: Int {

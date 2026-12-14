@@ -825,6 +825,8 @@ final class FrigateClient: @unchecked Sendable {
 
     /// Cases for exports came with Frigate 0.18.
     var servesCases: Bool { versionAtLeast(0, 18) }
+    /// Motion search (a region of a camera's picture over a time range) came with Frigate 0.18.
+    var servesMotionSearch: Bool { versionAtLeast(0, 18) }
 
     private func versionAtLeast(_ major: Int, _ minor: Int) -> Bool {
         let parts = (version ?? "").split(separator: "-").first?.split(separator: ".").compactMap { Int($0) } ?? []
