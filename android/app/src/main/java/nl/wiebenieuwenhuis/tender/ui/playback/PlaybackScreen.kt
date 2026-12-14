@@ -7,6 +7,7 @@ import android.view.OrientationEventListener
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -598,7 +599,10 @@ private fun VideoArea(state: PlaybackState, exporter: ClipExporter, actions: Pla
         VideoStatus(state, large)
         if (!state.map.isEmpty) {
             Column(Modifier.align(Alignment.TopStart).padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                // Fades with the controls, so the picture is clear while it plays; a tap brings it
+                // back. Faded rather than removed, so the low quality note below stays in place.
+                val timeAlpha by animateFloatAsState(if (state.overlayVisible) 1f else 0f, tween(if (state.overlayVisible) 200 else 250), label = "time")
+                Row(Modifier.alpha(timeAlpha), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                     TimeLabel(state, Modifier.background(Color.Black.copy(alpha = 0.6f), RoundedCornerShape(6.dp)).padding(horizontal = 8.dp, vertical = 4.dp), 12)
                     // Every object in the event, as icons.
                     for (l in state.currentReview?.labels ?: emptyList()) LabelIcon(l, size = 24.dp)

@@ -764,6 +764,9 @@ struct PlaybackView: View {
                     // Every object in the event, as icons (text only for labels without one).
                     ForEach(currentReview?.labels ?? [], id: \.self) { LabelIcon(label: $0, size: VideoChip.height) }
                 }
+                // Fades with the controls, so the picture is clear while it plays; a tap brings
+                // it back. Tabletop has its controls below the fold and keeps it.
+                .fadingControls(overlayVisible || tabletop)
                 .padding(10)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .overlay(alignment: .bottomLeading) { lowQualityNote.padding(.horizontal, 10).offset(y: VideoChip.height + 6) }
