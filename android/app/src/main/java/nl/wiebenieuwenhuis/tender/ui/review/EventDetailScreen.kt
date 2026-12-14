@@ -572,7 +572,10 @@ private fun EventDetail(route: EventRoute, conn: ServerConnection, item: ReviewI
                     onMenuOpen = { menusOpen++ }, onMenuClose = { menusOpen-- },
                 )
             }
-            if (ps.appeared) TimeLabel(Modifier.align(Alignment.TopStart).padding(10.dp))
+            // Fades with the controls, as on the playback screen (#55).
+            if (ps.appeared) AnimatedVisibility(overlayVisible, Modifier.align(Alignment.TopStart), enter = fadeIn(), exit = fadeOut()) {
+                TimeLabel(Modifier.padding(10.dp))
+            }
             // Tablets only: on a phone, turning it sideways is full screen.
             if (wide && !noRecording) AnimatedVisibility(overlayVisible, Modifier.align(Alignment.TopEnd), enter = fadeIn(), exit = fadeOut()) {
                 RoundButton(Icons.Filled.Fullscreen, stringResource(R.string.review_full_screen), 40, Modifier.padding(8.dp)) {

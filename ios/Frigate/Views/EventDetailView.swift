@@ -403,6 +403,8 @@ struct EventDetailView: View {
                     .padding(.horizontal, 8).frame(height: VideoChip.height)
                     .background(.black.opacity(0.6), in: RoundedRectangle(cornerRadius: 6))
                     .onPicture()
+                    // Fades with the controls, as on the playback screen (#55).
+                    .fadingControls(overlayVisible || tabletop)
                     .padding(10)
                     .allowsHitTesting(false)
             }
