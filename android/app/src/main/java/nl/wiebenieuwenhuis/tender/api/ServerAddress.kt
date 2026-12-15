@@ -47,10 +47,14 @@ object ServerAddress {
         }
         val seen = mutableSetOf<String>()
         return list.mapNotNull { (scheme, port) ->
-            val b = HttpUrl.Builder().scheme(scheme).host(parsed.host.trim('[', ']'))
-            if (port != null) b.port(port)
-            parsed.path.split("/").filter { it.isNotEmpty() }.forEach { b.addPathSegment(it) }
-            val url = runCatching { b.build() }.getOrNull() ?: return@mapNotNull null
+            // OkHttp refuses some hosts the parser lets through, such as "192.168..1" halfway
+            // through typing; that threw on the connect screen and crashed the app.
+            val url = runCatching {
+                val b = HttpUrl.Builder().scheme(scheme).host(parsed.host.trim('[', ']'))
+                if (port != null) b.port(port)
+                parsed.path.split("/").filter { it.isNotEmpty() }.forEach { b.addPathSegment(it) }
+                b.build()
+            }.getOrNull() ?: return@mapNotNull null
             if (seen.add(url.toString())) url else null
         }
     }
