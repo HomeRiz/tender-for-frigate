@@ -50,9 +50,13 @@ class PushService : FirebaseMessagingService() {
             show(this, null, getString(R.string.push_fallback), subText = null, picture = null, link = "frigate://review", tag = Random.nextInt().toString())
             return
         }
+        // Frigate's own text when the review or thumbnail takes too long; still in the review's
+        // place, so a later update of it replaces this one instead of landing next to it.
+        val reviewId = content["id"].str()?.takeIf { it.isNotEmpty() && content["type"].str() != "test" }
         runBlocking { withTimeoutOrNull(15_000) { present(sub, content, subs.size > 1) } }
             ?: show(this, content["title"].str(), content["message"].str(), subText = sub.serverName.takeIf { subs.size > 1 },
-                picture = null, link = "frigate://review", tag = Random.nextInt().toString())
+                picture = null, link = "frigate://review",
+                tag = reviewId?.let { NotificationActions.reviewTag(sub.serverId, it) } ?: Random.nextInt().toString())
     }
 
     private suspend fun present(sub: PushSubscription, message: JsonElement, manyServers: Boolean) {

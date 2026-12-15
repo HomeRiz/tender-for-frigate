@@ -12,9 +12,14 @@ final class NotificationService: UNNotificationServiceExtension {
     private var contentHandler: ((UNNotificationContent) -> Void)?
     private var content: UNMutableNotificationContent?
     private var task: Task<Void, Never>?
+    /// This notification's request, and its review ("<server id>/<review id>") while it holds a
+    /// turn in `ReviewTurns`.
+    private var requestID = ""
+    private var turn: String?
 
     override func didReceive(_ request: UNNotificationRequest, withContentHandler contentHandler: @escaping (UNNotificationContent) -> Void) {
         self.contentHandler = contentHandler
+        requestID = request.identifier
         let content = (request.content.mutableCopy() as? UNMutableNotificationContent) ?? UNMutableNotificationContent()
         self.content = content
         // The sound chosen in the app's push settings; an update of the same review stays quiet.
@@ -65,13 +70,20 @@ final class NotificationService: UNNotificationServiceExtension {
             }
         }
         content.userInfo = userInfo
+        // In order of arrival, before any waiting.
+        let review = userInfo["review"] as? String
+        if let review {
+            turn = review
+            ReviewTurns.shared.enter(review, request.identifier)
+        }
 
-        task = Task { [weak self] in
+        task = Task { [weak self, requestID] in
             let session = ServerSession(sub)
-            if isReview, let reviewID {
+            if let review, let reviewID {
                 // The widgets show the latest alert and the counts to review.
                 WidgetCenter.shared.reloadAllTimelines()
-                await Self.replaceEarlier(content)
+                let handed = await ReviewTurns.shared.wait(review, requestID)
+                await Self.replaceEarlier(content, handed: handed)
                 if let review = await Self.review(reviewID, sub: sub, session: session) {
                     Self.describe(review, sub: sub, into: content)
                 }
@@ -80,6 +92,9 @@ final class NotificationService: UNNotificationServiceExtension {
                let attachment = await Self.thumbnail(path: image, sub: sub, session: session) {
                 content.attachments = [attachment]
             }
+            // One of this review that arrived while this one was loading (in another process of
+            // the extension, which `ReviewTurns` does not see).
+            if review != nil, !Task.isCancelled { await Self.replaceEarlier(content, handed: nil) }
             self?.finish()
         }
     }
@@ -93,6 +108,10 @@ final class NotificationService: UNNotificationServiceExtension {
         guard let handler = contentHandler, let content else { return }
         contentHandler = nil
         handler(content)
+        if let turn {
+            self.turn = nil
+            ReviewTurns.shared.leave(turn, requestID)
+        }
     }
 
     // MARK: Text
@@ -131,15 +150,27 @@ final class NotificationService: UNNotificationServiceExtension {
     }
 
     /// Frigate sends a notification again when a review changes (more objects, a zone, a GenAI
-    /// summary): the new one takes the old one's place, quietly.
-    private static func replaceEarlier(_ content: UNMutableNotificationContent) async {
+    /// summary): the new one takes the old one's place, quietly. `handed`: the review's previous
+    /// notification, just handed to iOS by this process, which may not be listed as delivered yet.
+    private static func replaceEarlier(_ content: UNMutableNotificationContent, handed: String?) async {
         guard let review = content.userInfo["review"] as? String else { return }
         let center = UNUserNotificationCenter.current()
-        let earlier = await center.deliveredNotifications()
-            .filter { $0.request.content.userInfo["review"] as? String == review }
-            .map(\.request.identifier)
+        func delivered() async -> Set<String> {
+            Set(await center.deliveredNotifications()
+                .filter { $0.request.content.userInfo["review"] as? String == review }
+                .map(\.request.identifier))
+        }
+        var earlier = await delivered()
+        if let handed, !earlier.contains(handed) {
+            for _ in 0..<10 {
+                try? await Task.sleep(for: .milliseconds(100))
+                earlier.formUnion(await delivered())
+                if earlier.contains(handed) { break }
+            }
+            earlier.insert(handed)
+        }
         guard !earlier.isEmpty else { return }
-        center.removeDeliveredNotifications(withIdentifiers: earlier)
+        center.removeDeliveredNotifications(withIdentifiers: Array(earlier))
         content.sound = nil
     }
 
@@ -158,5 +189,50 @@ final class NotificationService: UNNotificationServiceExtension {
         guard (try? jpeg.write(to: file)) != nil else { return nil }
         return try? UNNotificationAttachment(identifier: "thumbnail", url: file,
                                              options: [UNNotificationAttachmentOptionsTypeHintKey: UTType.jpeg.identifier])
+    }
+}
+
+/// The notifications of one review, handled one after the other.
+///
+/// Frigate sends a review again when it changes, and with its cooldown at 0 the "new" and the
+/// "update" (a second object, a zone) or the "end" arrive seconds apart. The later one replaced
+/// the earlier one only if iOS already listed that one as delivered. It may not yet, when the
+/// earlier one was handed over just now (iOS usually gives the extension one push at a time,
+/// the next right after), or is still loading its review and thumbnail; then both stayed.
+/// Now a later one waits until the earlier one was handed to iOS (at most 12 seconds), and
+/// removes it by its identifier, after giving iOS up to a second to list it.
+final class ReviewTurns: @unchecked Sendable {
+    static let shared = ReviewTurns()
+
+    private let lock = NSLock()
+    /// Per review, its notifications being handled here, in order of arrival.
+    private var queues: [String: [String]] = [:]
+    /// Per review, the last notification handed to iOS, and when.
+    private var handed: [String: (id: String, at: Date)] = [:]
+
+    func enter(_ review: String, _ request: String) {
+        lock.withLock { queues[review, default: []].append(request) }
+    }
+
+    /// Waits until the review's earlier notifications were handed to iOS; returns the last of
+    /// them when that was just now.
+    func wait(_ review: String, _ request: String) async -> String? {
+        let deadline = Date().addingTimeInterval(12)
+        while lock.withLock({ queues[review]?.first != request }), Date() < deadline, !Task.isCancelled {
+            try? await Task.sleep(for: .milliseconds(100))
+        }
+        return lock.withLock {
+            handed[review].flatMap { $0.id != request && Date().timeIntervalSince($0.at) < 30 ? $0.id : nil }
+        }
+    }
+
+    func leave(_ review: String, _ request: String) {
+        lock.withLock {
+            queues[review]?.removeAll { $0 == request }
+            if queues[review]?.isEmpty == true { queues[review] = nil }
+            let now = Date()
+            handed = handed.filter { now.timeIntervalSince($0.value.at) < 60 }
+            handed[review] = (request, now)
+        }
     }
 }
