@@ -186,8 +186,8 @@ fun PlaybackScreen(route: PlaybackRoute) {
     val tallEnough = sizeClass.isHeightAtLeastBreakpoint(WindowSizeClass.HEIGHT_DP_MEDIUM_LOWER_BOUND)
     /** Tablet: video with a horizontal timeline under it, events beside. */
     val wide = nl.wiebenieuwenhuis.tender.ui.components.isWideLayout() && tallEnough
-    /** Phone held sideways: full-screen video with an overlay, like an NVR app. */
-    val landscape = !wide && !tallEnough
+    /** Phone held sideways (or a window too low for the portrait/tablet layout): full-screen video with an overlay, like an NVR app. */
+    val landscape = nl.wiebenieuwenhuis.tender.ui.components.isPhoneLandscape() || (!wide && !tallEnough)
     /** A TV: always the full-screen view, with controls the remote moves through. */
     val tv = Tv.isTv
 
@@ -208,15 +208,11 @@ fun PlaybackScreen(route: PlaybackRoute) {
         delay(800)
         if (!player.wantsToPlay) { state.overlayVisible = true; state.keepOverlay() }
     }
-    LaunchedEffect(state.overlayToken) {
+    LaunchedEffect(state.overlayToken, player.wantsToPlay, state.overlayVisible, state.scrubTime != null, state.showEventsPanel, state.menusOpen) {
         // Hide the video controls after 4 seconds of playback without touches.
-        while (true) {
-            delay(4000)
-            if (!player.wantsToPlay || state.scrubTime != null || state.showEventsPanel) return@LaunchedEffect
-            if (state.menusOpen > 0) continue // a menu over the video is open: check again later
-            state.overlayVisible = false
-            return@LaunchedEffect
-        }
+        if (!state.overlayVisible || !player.wantsToPlay || state.scrubTime != null || state.showEventsPanel || state.menusOpen > 0) return@LaunchedEffect
+        delay(4000)
+        state.overlayVisible = false
     }
     // Phone: leaving the landscape view (turned upright) ends full screen.
     LaunchedEffect(landscape) { if (!landscape && !wide) state.fullscreen = false }
@@ -457,10 +453,11 @@ private fun CameraMenu(state: PlaybackState, onVideo: Boolean) {
     val conn = state.conn
     val textColor = if (onVideo) Color.White else MaterialTheme.colorScheme.onSurface
     val secondary = if (onVideo) Color.White.copy(alpha = 0.7f) else MaterialTheme.colorScheme.onSurfaceVariant
-    fun close() { open = false; state.menusOpen--; state.keepOverlay() }
+    fun close() { if (open) { open = false; state.menusOpen--; state.keepOverlay() } }
+    DisposableEffect(Unit) { onDispose { if (open) { open = false; state.menusOpen-- } } }
     Box {
         Row(
-            Modifier.clip(RoundedCornerShape(8.dp)).clickable { open = true; state.menusOpen++; state.keepOverlay() }
+            Modifier.clip(RoundedCornerShape(8.dp)).clickable { if (!open) { open = true; state.menusOpen++; state.keepOverlay() } }
                 .heightIn(min = 44.dp).padding(horizontal = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -753,13 +750,16 @@ private fun SaveMenu(state: PlaybackState, exporter: ClipExporter, actions: Play
     // Looked up when the menu opens: an open menu must not change under the finger.
     var review by remember { mutableStateOf<ReviewItem?>(null) }
     var at by remember { mutableDoubleStateOf(0.0) }
-    fun close() { open = false; span = null; state.menusOpen--; state.keepOverlay() }
+    fun close() { if (open) { open = false; span = null; state.menusOpen--; state.keepOverlay() } }
+    DisposableEffect(Unit) { onDispose { if (open) { open = false; state.menusOpen-- } } }
     Box {
         OverlayButton(Icons.Filled.Download, stringResource(R.string.playback_save_video), size, busy = exporter.isWorking) {
             review = state.menuReview
             at = state.wallTime
-            open = true
-            state.menusOpen++
+            if (!open) {
+                open = true
+                state.menusOpen++
+            }
             state.keepOverlay()
         }
         DropdownMenu(open, onDismissRequest = ::close) {

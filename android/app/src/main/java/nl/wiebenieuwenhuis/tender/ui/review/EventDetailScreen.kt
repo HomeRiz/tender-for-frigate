@@ -231,8 +231,8 @@ private fun EventDetail(route: EventRoute, conn: ServerConnection, item: ReviewI
     val sizeClass = currentWindowAdaptiveInfo().windowSizeClass
     val tallEnough = sizeClass.isHeightAtLeastBreakpoint(WindowSizeClass.HEIGHT_DP_MEDIUM_LOWER_BOUND)
     val wide = tallEnough && nl.wiebenieuwenhuis.tender.ui.components.isWideLayout()
-    // A phone on its side: the video fills the screen.
-    val landscape = !tallEnough
+    // A phone on its side (or a window too low for the portrait/tablet layout): the video fills the screen.
+    val landscape = nl.wiebenieuwenhuis.tender.ui.components.isPhoneLandscape() || !tallEnough
 
     var events by remember { mutableStateOf<List<FrigateEvent>>(emptyList()) }
     var focusLoaded by remember { mutableStateOf(route.focusEventId?.let { ItemCache.events[it] }) }
