@@ -131,5 +131,6 @@ dependencies {
     implementation(libs.androidx.fragment)
     implementation(libs.androidx.biometric)
     implementation(libs.androidx.glance.appwidget)
+    implementation(libs.androidx.work.runtime)
     testImplementation(libs.junit)
 }
