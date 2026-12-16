@@ -338,6 +338,7 @@ struct CameraView: View {
                 BackButtonLabel()
             }
             .accessibilityLabel("Back")
+            .clearOfWindowControls(.leading)
             Spacer()
             VStack(spacing: 2) {
                 Text(camera?.displayName ?? FrigateFormat.prettyName(route.camera))

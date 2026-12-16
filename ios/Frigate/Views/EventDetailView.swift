@@ -355,6 +355,7 @@ struct EventDetailView: View {
                 BackButtonLabel()
             }
             .accessibilityLabel("Back")
+            .clearOfWindowControls(.leading)
             Spacer()
             // Not disabled while loading: that would dim the spinner. `download()` ignores a second tap.
             Button { Task { await download() } } label: {
