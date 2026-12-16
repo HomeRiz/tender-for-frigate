@@ -641,6 +641,66 @@ extension View {
     /// taps on its lower part. A bar lower down (in a sheet, the tabletop's bottom half) or on the
     /// Mac gets nothing extra.
     func headerBarPadding() -> some View { padding(.horizontal, 16).modifier(ClearOfTopEdge()) }
+
+    /// iPadOS 26 and later draw the window controls in a window's top-leading corner, over
+    /// whatever is there (#58). A view along the window's leading edge, such as the rail, starts
+    /// below them; anywhere else nothing changes. The Mac keeps its own title-bar handling.
+    @ViewBuilder
+    func clearOfWindowControls() -> some View {
+        if #available(iOS 26.0, *), !ProcessInfo.processInfo.isMacCatalystApp {
+            modifier(WindowControlsInset())
+        } else {
+            self
+        }
+    }
+}
+
+/// Pads a view's top by the room the window controls take. SwiftUI's `containerCornerInsets`
+/// and `containerCornerOffset` only know the window's rounded corner, so this asks UIKit for
+/// the corner-adapted safe area of the view's own frame, which includes the controls.
+@available(iOS 26.0, *)
+private struct WindowControlsInset: ViewModifier {
+    @State private var top: CGFloat = 0
+
+    func body(content: Content) -> some View {
+        content
+            .padding(.top, top)
+            .background(WindowControlsProbe { top = $0 })
+    }
+}
+
+@available(iOS 26.0, *)
+private struct WindowControlsProbe: UIViewRepresentable {
+    let report: (CGFloat) -> Void
+
+    func makeUIView(context: Context) -> ProbeView {
+        let view = ProbeView()
+        view.isUserInteractionEnabled = false
+        return view
+    }
+
+    func updateUIView(_ view: ProbeView, context: Context) {
+        view.report = report
+        view.measure()
+    }
+
+    final class ProbeView: UIView {
+        var report: ((CGFloat) -> Void)?
+        private var last: CGFloat?
+
+        override func layoutSubviews() { super.layoutSubviews(); measure() }
+        override func safeAreaInsetsDidChange() { super.safeAreaInsetsDidChange(); measure() }
+
+        /// Only what the corner adds: the plain safe area is handled already.
+        func measure() {
+            guard window != nil else { return }
+            let extra = max(0, directionalEdgeInsets(for: .safeArea(cornerAdaptation: .vertical)).top
+                - directionalEdgeInsets(for: .safeArea()).top)
+            guard extra != last else { return }
+            last = extra
+            DispatchQueue.main.async { [report] in report?(extra) }
+        }
+    }
 }
 
 extension EnvironmentValues {
