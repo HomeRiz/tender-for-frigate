@@ -57,6 +57,13 @@
 			);
 			target = C10000000000000000000010 /* Widgets */;
 		};
+		C10000000000000000000021 /* Exceptions for "Widgets" folder in "Frigate" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				CameraIntents.swift,
+			);
+			target = A10000000000000000000010 /* Frigate */;
+		};
 		A10000000000000000000020 /* Exceptions for "Frigate" folder in "Frigate" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
@@ -78,6 +85,7 @@
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
 				C10000000000000000000020 /* Exceptions for "Widgets" folder in "Widgets" target */,
+				C10000000000000000000021 /* Exceptions for "Widgets" folder in "Frigate" target */,
 			);
 			path = Widgets;
 			sourceTree = "<group>";

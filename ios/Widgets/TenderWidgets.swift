@@ -1,3 +1,4 @@
+import AppIntents
 import SwiftUI
 import WidgetKit
 
@@ -8,7 +9,31 @@ struct TenderWidgets: WidgetBundle {
         CamerasWidget()
         ReviewWidget()
         LatestAlertWidget()
+        if #available(iOS 18.0, *) { CameraControl() }
     }
+}
+
+/// A Control Center control (also for the Lock Screen and the Action button) that opens a camera.
+@available(iOS 18.0, *)
+struct CameraControl: ControlWidget {
+    var body: some ControlWidgetConfiguration {
+        AppIntentControlConfiguration(kind: "nl.wiebenieuwenhuis.frigate.camera-control", intent: CameraControlIntent.self) { configuration in
+            ControlWidgetButton(action: OpenCameraIntent(camera: configuration.camera)) {
+                Label(configuration.camera?.title ?? String(localized: "Camera"), systemImage: "video")
+            }
+        }
+        .displayName("Open camera")
+        .description("Opens a camera's live view in Tender.")
+        .promptsForUserConfiguration()
+    }
+}
+
+@available(iOS 18.0, *)
+struct CameraControlIntent: ControlConfigurationIntent {
+    static let title: LocalizedStringResource = "Camera"
+
+    @Parameter(title: "Camera")
+    var camera: CameraEntity?
 }
 
 /// How often the widgets ask for a new timeline. iOS decides in the end; a notification of a new

@@ -387,6 +387,34 @@
         }
       }
     },
+    "Open ${camera}": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "${camera} öffnen"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "${camera} megnyitása"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open ${camera}"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Открыть ${camera}"
+          }
+        }
+      }
+    },
     "Open Tender to sign in again.": {
       "localizations": {
         "nl": {
@@ -411,6 +439,62 @@
           "stringUnit": {
             "state": "translated",
             "value": "Откройте Tender, чтобы войти снова."
+          }
+        }
+      }
+    },
+    "Open camera": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kamera öffnen"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kamera megnyitása"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Camera openen"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Открыть камеру"
+          }
+        }
+      }
+    },
+    "Opens a camera's live view in Tender.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öffnet das Live-Bild einer Kamera in Tender."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Megnyitja egy kamera élő képét a Tenderben."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opent het livebeeld van een camera in Tender."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Открывает эфир камеры в Tender."
           }
         }
       }

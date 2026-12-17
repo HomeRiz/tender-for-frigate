@@ -1,3 +1,4 @@
+import AppIntents
 import Foundation
 import WidgetKit
 
@@ -6,6 +7,8 @@ import WidgetKit
 /// it from the keychain the app shares with its extensions (`WidgetShared`).
 @MainActor
 enum WidgetSync {
+    private static var shortcutsUpdated = false
+
     static func update(_ model: AppModel) {
         let saved = Dictionary(WidgetShared.load().map { ($0.id, $0) }) { a, _ in a }
         let servers = model.orderedConnections.map { conn -> WidgetShared.Server in
@@ -22,7 +25,14 @@ enum WidgetSync {
                 clientCertificate: certificate?.data, clientCertificatePassword: certificate?.password,
                 trustedCertificates: trusted.isEmpty ? nil : trusted)
         }
-        if WidgetShared.save(servers) { WidgetCenter.shared.reloadAllTimelines() }
+        let changed = WidgetShared.save(servers)
+        if changed { WidgetCenter.shared.reloadAllTimelines() }
+        // Siri and Shortcuts offer the cameras by name ("Open Garden in Tender"); after an update of
+        // the app iOS asks for them again, so once per launch as well.
+        if changed || !shortcutsUpdated, !servers.isEmpty {
+            shortcutsUpdated = true
+            TenderShortcuts.updateAppShortcutParameters()
+        }
     }
 
     /// After marking items reviewed: the widgets count what is left to review.

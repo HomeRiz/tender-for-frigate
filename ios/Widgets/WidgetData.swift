@@ -30,40 +30,6 @@ struct ServerQuery: EntityQuery {
     func defaultResult() async -> ServerEntity? { WidgetShared.load().first.map(ServerEntity.init) }
 }
 
-/// A camera of one of the servers, "<server id>/<camera>".
-struct CameraEntity: AppEntity {
-    static let typeDisplayRepresentation: TypeDisplayRepresentation = "Camera"
-    static let defaultQuery = CameraQuery()
-
-    var id: String
-    var title: String
-    /// Shown only when there is more than one server.
-    var serverName: String?
-
-    var displayRepresentation: DisplayRepresentation {
-        if let serverName { DisplayRepresentation(title: "\(title)", subtitle: "\(serverName)") } else { DisplayRepresentation(title: "\(title)") }
-    }
-
-    static func all() -> [CameraEntity] {
-        let servers = WidgetShared.load()
-        return servers.flatMap { server in
-            server.cameras.map {
-                CameraEntity(id: "\(server.id.uuidString)/\($0.name)", title: $0.title, serverName: servers.count > 1 ? server.name : nil)
-            }
-        }
-    }
-}
-
-struct CameraQuery: EntityQuery {
-    func entities(for identifiers: [String]) async throws -> [CameraEntity] {
-        CameraEntity.all().filter { identifiers.contains($0.id) }
-    }
-
-    func suggestedEntities() async throws -> [CameraEntity] { CameraEntity.all() }
-
-    func defaultResult() async -> CameraEntity? { CameraEntity.all().first }
-}
-
 struct CameraIntent: WidgetConfigurationIntent {
     static let title: LocalizedStringResource = "Camera"
     static let description = IntentDescription("The latest picture of a camera.")

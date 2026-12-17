@@ -11,6 +11,8 @@ struct FrigateApp: App {
         TextViewSafety.install()
         AppAudio.start()
         _ = AppLock.shared  // locks before the first window shows, when it is on
+        // "Open camera" from Shortcuts, Siri, the Action button or the Control Center control.
+        CameraOpener.open = { PushManager.shared.pendingURL = $0 }
         let tab = UITabBarAppearance()
         tab.configureWithOpaqueBackground()
         tab.backgroundColor = UIColor {
